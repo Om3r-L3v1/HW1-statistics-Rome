@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poisson, Parabola, Inequalities</title>
+<meta name="description" content="Simulation of a Poisson process with the distributions of arrival and interarrival times, parabolic least-squares regression and the coefficient of determination, and proofs of the Cauchy–Schwarz and Hölder inequalities.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;400;500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/jstat@1.9.6/dist/jstat.min.js"></script>
+</head>
+<body>
+<style>
+:root{
+  --paper:#eef2fa; --sheet:#fafcff; --ink:#0f2657; --ink-2:#3a4f82; --ink-3:#66789f;
+  --rule:#0f2657; --hair:rgba(15,38,87,.16); --grid-a:rgba(15,38,87,.045); --grid-b:rgba(15,38,87,.09);
+  --hot:#d2381c; --amber:#f0b000; --wash:rgba(240,176,0,.18); --band:rgba(15,38,87,.08); --on-ink:#fafcff; --ok:#1d7a4a;
+  --ec:#2450e0; --sha:#d47500; --s1:#2450e0; --s2:#e05a1c; --s3:#14946a; --s4:#b8329b; --path:rgba(15,38,87,.30);
+  --f-display:"Archivo","Archivo Narrow","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Martian Mono","JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0d2856; --sheet:#112f66; --ink:#e8efff; --ink-2:#b2c2e6; --ink-3:#8296c4;
+    --rule:#dfe8ff; --hair:rgba(223,232,255,.18); --grid-a:rgba(200,220,255,.05); --grid-b:rgba(200,220,255,.10);
+    --hot:#ff7657; --amber:#ffc83a; --wash:rgba(255,200,58,.16); --band:rgba(223,232,255,.10); --on-ink:#0d2856; --ok:#5fd39a;
+    --ec:#2b9bc6; --sha:#d07a10; --s1:#4f8cf0; --s2:#e0672e; --s3:#21a777; --s4:#c45ab3; --path:rgba(223,232,255,.30);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0d2856; --sheet:#112f66; --ink:#e8efff; --ink-2:#b2c2e6; --ink-3:#8296c4;
+  --rule:#dfe8ff; --hair:rgba(223,232,255,.18); --grid-a:rgba(200,220,255,.05); --grid-b:rgba(200,220,255,.10);
+  --hot:#ff7657; --amber:#ffc83a; --wash:rgba(255,200,58,.16); --band:rgba(223,232,255,.10); --on-ink:#0d2856; --ok:#5fd39a;
+  --ec:#2b9bc6; --sha:#d07a10; --s1:#4f8cf0; --s2:#e0672e; --s3:#21a777; --s4:#c45ab3; --path:rgba(223,232,255,.30);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-b) 1px,transparent 1px),linear-gradient(90deg,var(--grid-b) 1px,transparent 1px),
+    linear-gradient(var(--grid-a) 1px,transparent 1px),linear-gradient(90deg,var(--grid-a) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px;
+  font-family:var(--f-body); font-size:16px; line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px 56px;
+}
+a{color:inherit;text-underline-offset:3px}
+code{font-family:var(--f-mono);font-size:.88em}
+sub,sup{line-height:0}
+.sheet{max-width:1240px;margin:0 auto;border:2px solid var(--rule);outline:1px solid var(--rule);outline-offset:4px}
+.label{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+.nc{text-transform:none}
+.mono{font-family:var(--f-mono)}
+.f{font-family:var(--f-mono);font-size:.9em;white-space:nowrap}
+@media (max-width:620px){.f{white-space:normal}}
+.inner > *{min-width:0}
+.cols > *,.prose > *,.prose li{min-width:0}
+
+.hero{padding:28px 28px 24px;display:grid;gap:16px;border-bottom:2px solid var(--rule)}
+.hero h1{margin:0;font-family:var(--f-display);font-stretch:70%;font-weight:850;text-transform:uppercase;
+  font-size:clamp(36px,6.6vw,84px);line-height:.92;letter-spacing:-.005em;text-wrap:balance}
+.hero h1 .a{color:var(--hot)}
+.hero .lede{margin:0;max-width:70ch;color:var(--ink-2);font-size:17px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--ink);max-width:1060px}
+@media (max-width:760px){.trio{grid-template-columns:minmax(0,1fr)}}
+.trio > div{padding:12px 14px;display:grid;gap:4px;align-content:start;min-width:0;background:var(--sheet)}
+.trio > div + div{border-left:1.5px solid var(--ink)}
+@media (max-width:760px){.trio > div + div{border-left:0;border-top:1.5px solid var(--ink)}}
+.trio .fx{font-family:var(--f-display);font-stretch:70%;font-weight:800;font-size:clamp(28px,4vw,42px);line-height:1}
+.trio .fx .d{color:var(--hot)}
+.trio b{font-family:var(--f-display);font-stretch:85%;font-weight:800;text-transform:uppercase;font-size:16px}
+.trio .s{font-size:14px;color:var(--ink-2)}
+.trio .spark{width:100%;height:46px;display:block}
+
+.tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-bottom:2px solid var(--rule);margin:0;background:var(--sheet)}
+.tb div{padding:10px 14px 12px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);min-width:0}
+.tb dt{margin:0 0 4px}
+.tb dd{margin:0;font-family:var(--f-mono);font-size:14px;font-weight:500;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.themebtn{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:13px;font-weight:500;border-bottom:1.5px solid currentColor}
+.themebtn:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+.block{border-bottom:2px solid var(--rule);background:var(--sheet);min-width:0}
+.block:last-child{border-bottom:0}
+.ph{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--hair)}
+.ph h2{margin:0;font-family:var(--f-display);font-stretch:80%;font-weight:800;text-transform:uppercase;font-size:22px;letter-spacing:.01em}
+.ph h2 .tag{font-family:var(--f-mono);font-stretch:100%;font-weight:500;font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin-right:10px;vertical-align:3px}
+.ph .q{font-size:15px;color:var(--ink-2);margin:0;flex-basis:100%}
+.inner{padding:18px;display:grid;gap:18px;min-width:0}
+.prose{max-width:78ch;display:grid;gap:12px}
+.prose p{margin:0}
+.prose h3,.h3{margin:6px 0 0;font-family:var(--f-display);font-stretch:85%;font-weight:800;text-transform:uppercase;font-size:18px}
+.prose ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.callout{border:2px solid var(--ink);padding:12px 16px;background:var(--wash);max-width:88ch}
+.callout b{font-family:var(--f-display);font-stretch:85%;text-transform:uppercase;font-size:15px;letter-spacing:.02em}
+
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end}
+.field{display:grid;gap:6px;min-width:0}
+input[type=number],select{font-family:var(--f-mono);font-size:14px;padding:8px 10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;min-width:0;max-width:100%}
+input[type=range]{accent-color:var(--hot)}
+input:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.btn{font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;border:1.5px solid var(--ink);background:var(--sheet);color:var(--ink);cursor:pointer;border-radius:0;line-height:1}
+.btn:hover{background:var(--wash)}
+.btn.primary{background:var(--ink);color:var(--on-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.status{font-family:var(--f-mono);font-size:12px;margin:0;color:var(--ink-2)}
+.status.ok{color:var(--ok)} .status.bad{color:var(--hot)}
+.krow{display:flex;gap:10px;align-items:center}
+.krow output{font-family:var(--f-mono);font-size:14px;font-weight:700;min-width:54px;font-variant-numeric:tabular-nums}
+.seg{display:flex;flex-wrap:wrap}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;font-family:var(--f-mono);font-size:12px;padding:9px 14px;border:1.5px solid var(--ink);margin-left:-1.5px;cursor:pointer}
+.seg label:first-child span{margin-left:0}
+.seg input:checked + span{background:var(--ink);color:var(--on-ink)}
+.seg input:focus-visible + span{outline:2px solid var(--amber);outline-offset:2px}
+.progress{height:8px;border:1px solid var(--ink);background:var(--paper);position:relative;width:min(320px,100%)}
+.progress span{position:absolute;left:0;top:0;bottom:0;background:var(--hot);width:0}
+
+.pipe{display:grid;gap:0;border:1.5px solid var(--ink)}
+.stn{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);border-bottom:1.5px solid var(--ink)}
+.stn:last-child{border-bottom:0}
+.stn .l{padding:12px 14px;border-right:1px solid var(--hair);display:grid;gap:6px;align-content:start;background:var(--paper)}
+.stn .n{font-family:var(--f-mono);font-size:11px;color:var(--ink-3)}
+.stn .t{font-family:var(--f-display);font-stretch:85%;font-weight:800;text-transform:uppercase;font-size:18px;line-height:1.1}
+.stn .who{font-family:var(--f-mono);font-size:11px;color:var(--ink-2)}
+.stn .r{padding:12px 14px;display:grid;gap:10px;min-width:0}
+@media (max-width:760px){.stn{grid-template-columns:minmax(0,1fr)}.stn .l{border-right:0;border-bottom:1px solid var(--hair)}}
+.note{font-size:14px;color:var(--ink-2);margin:0;max-width:88ch}
+.big{font-family:var(--f-display);font-stretch:70%;font-weight:700;font-size:clamp(22px,3.4vw,34px);line-height:1.05;overflow-wrap:anywhere}
+.key{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:0}
+.key.kb{background:var(--ec)} .key.kr{background:var(--sha)}
+
+.tablewrap{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;width:100%;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--ink);vertical-align:bottom}
+th.nc{text-transform:none;letter-spacing:.04em;font-size:11px}
+td{padding:7px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+td.num,th.num{text-align:right}
+td.wrap{white-space:normal;font-family:var(--f-body);font-size:14px;color:var(--ink-2);min-width:180px}
+td.nw{white-space:nowrap}
+tr.th td{color:var(--ink-3)}
+tr.best td{background:var(--wash);font-weight:700}
+td.win{color:var(--hot);font-weight:700}
+.ktable td:first-child{font-weight:700;white-space:nowrap}
+.ktable td{min-width:110px}
+
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 22px}
+.cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.cols.two{grid-template-columns:minmax(0,1fr)}.cols.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.cols.four{grid-template-columns:minmax(0,1fr)}}
+.chart{min-width:0;display:grid;gap:6px;align-content:start}
+.chart h3{margin:0;font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.03em}
+.chart .sub{font-size:13.5px;color:var(--ink-2);margin:0}
+.chart .cap{font-family:var(--f-mono);font-size:11px;color:var(--ink-2);margin:0;font-variant-numeric:tabular-nums}
+.svgw{width:100%;min-width:0}
+.svgw svg{display:block;touch-action:pan-y}
+.grid-row{display:grid;gap:8px}
+.rowhead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-top:1.5px solid var(--ink);padding-top:8px}
+.rowhead b{font-family:var(--f-display);font-stretch:85%;font-weight:800;text-transform:uppercase;font-size:17px}
+.rowhead span{font-size:13.5px;color:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--f-mono);font-size:11px;color:var(--ink-2);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;display:inline-block}
+.sw.tick{width:14px;height:0;border-top:2px solid var(--ink)}
+.sw.line{width:18px;height:0;border-top:2px solid currentColor}
+.sw.thin{width:18px;height:0;border-top:1px solid currentColor}
+.sw.dash{width:18px;height:0;border-top:2px dashed currentColor}
+.sw.band{width:16px;height:10px;background:var(--band);border:1px solid var(--hair)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;border:1.5px solid var(--ink)}
+.stat{padding:10px 12px;border:.75px solid var(--ink);display:grid;gap:2px;min-width:0;align-content:start}
+.stat .v{font-family:var(--f-display);font-stretch:75%;font-weight:800;font-size:28px;line-height:1.05;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stat .s{font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+.findings{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-width:90ch}
+.findings li{padding-left:22px;position:relative}
+.findings li::before{content:"→";position:absolute;left:0;color:var(--hot);font-weight:700}
+.findings b{font-family:var(--f-mono);font-size:.9em}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px;max-width:88ch}
+.steps li{counter-increment:s;padding-left:40px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;display:grid;place-items:center;border:1.5px solid var(--ink);font-family:var(--f-mono);font-size:12px;font-weight:700}
+.steps b{font-family:var(--f-display);font-stretch:85%;font-weight:800;text-transform:uppercase;font-size:15px}
+details.more summary{cursor:pointer;font-family:var(--f-mono);font-size:12px;color:var(--ink-2);list-style:none}
+details.more summary::before{content:"+ ";color:var(--hot);font-weight:700}
+details.more[open] summary::before{content:"− "}
+details.more > div{margin-top:10px;display:grid;gap:10px}
+
+.foot{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;padding:16px 18px;font-family:var(--f-mono);font-size:12px;color:var(--ink-2);background:var(--sheet)}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 18px}
+.foot nav a{font-family:var(--f-display);font-stretch:80%;font-weight:800;font-size:18px;text-transform:uppercase;text-decoration:none;border-bottom:3px solid var(--hot);color:var(--ink)}
+
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--sheet);border:1.5px solid var(--ink);padding:7px 9px;font-family:var(--f-mono);font-size:11.5px;line-height:1.5;color:var(--ink-2);max-width:300px}
+#tip strong{display:block;color:var(--ink);font-size:13px}
+#tip .k{display:inline-block;width:12px;height:0;border-top:2px solid;margin-right:6px;vertical-align:3px}
+.g-hair{stroke:var(--hair);stroke-width:1}
+.g-axis{stroke:var(--ink-3);stroke-width:1}
+.g-t{fill:var(--ink-3);font-family:var(--f-mono);font-size:10px}
+.g-tl{fill:var(--ink-2);font-family:var(--f-mono);font-size:10.5px}
+.g-ref{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 4;fill:none}
+.g-cross{stroke:var(--ink-2);stroke-width:1}
+.g-band{fill:var(--band);stroke:none}
+.g-path{fill:none;stroke:var(--path);stroke-width:1}
+.g-best{fill:none;stroke:var(--hot);stroke-width:2}
+.g-mean{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 4}
+.g-curve{fill:none;stroke:var(--ink);stroke-width:1.5}
+.f-ec{fill:var(--ec)} .f-sha{fill:var(--sha)} .f-hot{fill:var(--hot)}
+.b-exp{stroke:var(--ink);stroke-width:2}
+.b-hit{fill:transparent}
+.b-hit:hover{fill:var(--wash)}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ln.thin{stroke-width:1.25}
+.ln.dash{stroke-dasharray:6 5}
+.ln.dot{stroke-dasharray:2 4}
+.cE{stroke:var(--ec);fill:var(--ec);color:var(--ec)} .cS{stroke:var(--sha);fill:var(--sha);color:var(--sha)} .cI{stroke:var(--ink);fill:var(--ink);color:var(--ink)}
+.ln.cE,.ln.cS,.ln.cI{fill:none}
+.mk{stroke:var(--sheet);stroke-width:2}
+.mk.hollow{fill:var(--sheet);stroke-width:2}
+.mk.hollow.cE{stroke:var(--ec)} .mk.hollow.cS{stroke:var(--sha)}
+.partbar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;background:var(--ink);color:var(--on-ink);padding:10px 18px;border-bottom:2px solid var(--rule)}
+.partbar b{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.partbar span{font-size:15px;opacity:.85}
+.math{font-family:var(--f-mono);font-size:14px;line-height:1.9;background:var(--paper);border:1.5px solid var(--ink);padding:10px 14px;overflow-x:auto;white-space:nowrap;max-width:88ch}
+.math .c{color:var(--ink-3)}
+.math .hl{color:var(--hot);font-weight:700}
+.code{font-family:var(--f-mono);font-size:13px;line-height:1.7;background:var(--paper);border:1.5px solid var(--ink);padding:12px 14px;overflow-x:auto;margin:0;max-width:88ch;white-space:pre}
+.code .core{background:var(--wash);display:inline-block;width:100%}
+.code .kw{color:var(--ec);font-weight:700}
+.big2{font-family:var(--f-display);font-stretch:75%;font-weight:800;font-size:22px}
+.sw.vline{width:0;height:12px;border-left:2px solid currentColor}
+.g-vl{stroke-width:2}
+.steps li{min-width:0}
+.math,.code{max-width:100%}
+.c1{stroke:var(--s1);fill:var(--s1);color:var(--s1)} .c2{stroke:var(--s2);fill:var(--s2);color:var(--s2)}
+.c3{stroke:var(--s3);fill:var(--s3);color:var(--s3)} .c4{stroke:var(--s4);fill:var(--s4);color:var(--s4)}
+.ln.c1,.ln.c2,.ln.c3,.ln.c4{fill:none}
+.f-s3{fill:var(--s3)} .f-band2{fill:var(--sha);fill-opacity:.55} .f-strip{fill:var(--ec);fill-opacity:.55}
+.prose{align-content:start}
+.g-fn{fill:none;stroke:var(--ink);stroke-width:2}
+.g-pre{stroke:var(--hot);stroke-width:3}
+td.err{color:var(--ink-2)}
+input[type=text]{font-family:var(--f-mono);font-size:14px;padding:8px 10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;min-width:0}
+textarea{font-family:var(--f-mono);font-size:13px;padding:8px 10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;width:100%;min-height:140px;line-height:1.5;resize:vertical}
+textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+table.ct td,table.ct th{text-align:right}
+table.ct td:first-child,table.ct th:first-child{text-align:left}
+table.ct tr.tot td{border-top:1.5px solid var(--ink);font-weight:700}
+table.ct td.tot{font-weight:700;border-left:1.5px solid var(--ink)}
+.cellsub{display:block;font-size:10.5px;color:var(--ink-3)}
+.pos{background:color-mix(in srgb,var(--s1) var(--a),transparent)}
+.neg{background:color-mix(in srgb,var(--s2) var(--a),transparent)}
+.verdict{border:2px solid var(--ink);padding:12px 16px;display:grid;gap:4px;max-width:88ch}
+.verdict .big{font-family:var(--f-display);font-stretch:75%;font-weight:800;font-size:28px;line-height:1.1}
+.verdict.dep .big{color:var(--hot)} .verdict.ind .big{color:var(--ok)}
+.diag text{font-family:var(--f-mono)}
+.g-box{fill:var(--sheet);stroke:var(--ink);stroke-width:1.5}
+.g-arr{stroke:var(--ink);stroke-width:1.8;fill:none}
+.g-arrx{stroke:var(--hot);stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+.g-boxt{fill:var(--ink);font-family:var(--f-display);font-weight:800;font-size:14px}
+.g-dot{fill:var(--ink)}
+.f-s1{fill:var(--s1)} .f-s2{fill:var(--s2)} .f-s4{fill:var(--s4)}
+.cols.two.wide{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media (max-width:900px){.cols.two.wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){table.stack thead{display:none} table.stack tr{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1.5px solid var(--hair);padding:6px 0} table.stack td{border:0;padding:3px 10px;min-width:0!important;white-space:normal;text-align:left} table.stack td[data-l]::before{content:attr(data-l) "  ";color:var(--ink-3);font-family:var(--f-mono);font-size:10px;letter-spacing:.04em}}
+.yes{color:var(--ok);font-weight:700} .no{color:var(--hot);font-weight:700}
+</style>
+<div class="sheet" id="top">
+  <header class="hero">
+    <div class="label">Homework · Poisson process · Parabolic regression · Cauchy–Schwarz and Hölder</div>
+    <h1>Waiting times, curves <span class="a">and one inequality</span></h1>
+    <p class="lede">Exercise 1 simulates a Poisson process with rate λ, compares the empirical distributions of the interarrival times and of the arrival times with the exponential and gamma laws, and proves both results. Exercise 2 fits a parabola instead of a straight line by least squares and looks at what R² measures in that case and when it equals the squared correlation r². Exercise 1.B proves the Cauchy–Schwarz inequality, which is what keeps r between −1 and 1, and its generalisation by Hölder. Everything is computed in the browser.</p>
+    <div class="trio" aria-label="Overview">
+      <div><span class="label">Interarrival times</span><span class="fx">τ ~ Exp(λ)</span><b>Memoryless waiting</b><span class="s">P(τ &gt; t) = e<sup>−λt</sup></span></div>
+      <div><span class="label">k-th arrival</span><span class="fx">T<sub>k</sub> ~ Γ(k, λ)</span><b>Sum of k waits</b><span class="s">density λ<sup>k</sup>t<sup>k−1</sup>e<sup>−λt</sup>/(k − 1)!</span></div>
+      <div><span class="label">Parabola</span><span class="fx">ŷ = a + bx + cx²</span><b><span class="nc">R² = r(y, ŷ)²</span></b><span class="s">equals r(x, y)² only when ĉ = 0</span></div>
+    </div>
+  </header>
+
+  <dl class="tb">
+    <div><dt class="label">Exercise 1</dt><dd>Poisson process</dd></div>
+    <div><dt class="label">Exercise 2</dt><dd>parabolic regression, R²</dd></div>
+    <div><dt class="label">Exercise 1.B</dt><dd>Cauchy–Schwarz, Hölder</dd></div>
+    <div><dt class="label">Print</dt><dd><button class="themebtn" id="themeBtn" type="button">Blueprint</button></dd></div>
+  </dl>
+
+  <div class="partbar"><b>Exercise 1 · The Poisson process</b><span>arrivals at random times with constant rate λ</span></div>
+
+  <section class="block" aria-labelledby="h1x">
+    <div class="ph"><h2 id="h1x"><span class="tag">§1</span>Definition and simulation</h2>
+      <p class="q">N(t) counts the arrivals in [0, t]. T<sub>k</sub> is the time of the k-th arrival and τ<sub>k</sub> = T<sub>k</sub> − T<sub>k−1</sub> the k-th interarrival time (T<sub>0</sub> = 0).</p></div>
+    <div class="inner">
+      <div class="cols two">
+        <div class="prose">
+          <h3>Definition</h3>
+          <p>A counting process N(t), t ≥ 0, is a Poisson process with rate λ &gt; 0 if</p>
+          <ol>
+            <li>N(0) = 0;</li>
+            <li>it has independent increments: the numbers of arrivals in disjoint intervals are independent;</li>
+            <li>it has stationary increments with N(s + t) − N(s) ~ Poisson(λt) for all s, t ≥ 0, that is P(N(s + t) − N(s) = n) = e<sup>−λt</sup>(λt)<sup>n</sup>/n!.</li>
+          </ol>
+          <p>λ is the mean number of arrivals per unit of time: E[N(t)] = Var N(t) = λt. Typical examples are calls to a service desk, requests to a server or radioactive decays.</p>
+        </div>
+        <div class="prose">
+          <h3>How we simulate it</h3>
+          <p>§3 proves that the interarrival times are independent and Exp(λ). So a path can be built by adding exponential waits. An Exp(λ) value is obtained from a uniform U by inversion: if U ~ U(0, 1), then −ln(1 − U)/λ has CDF 1 − e<sup>−λt</sup>.</p>
+          <pre class="code"><span class="kw">function</span> poissonPath(lambda, horizon, kMax) {
+  <span class="kw">const</span> times = [];
+  <span class="kw">let</span> t = 0;
+  <span class="kw">while</span> (t &lt;= horizon || times.length &lt; kMax) {
+    t += -Math.log(1 - Math.random()) / lambda;
+    times.push(t);
+  }
+  <span class="kw">return</span> times;
+}</pre>
+          <p>Each path is continued until it has passed the horizon T and has at least 10 arrivals, so T<sub>1</sub>, …, T<sub>10</sub> are always observed and N(T) is the number of arrival times ≤ T.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h2x">
+    <div class="ph"><h2 id="h2x"><span class="tag">§2</span>Empirical versus theoretical distributions</h2>
+      <p class="q">M simulated paths. Bars: the empirical distributions. Curves and ticks: the theoretical ones.</p></div>
+    <div class="inner">
+      <div class="controls">
+        <div class="field"><label class="label" for="lamIn">Rate <span class="nc">λ</span></label><div class="krow"><input type="range" id="lamIn" min="0.2" max="5" step="0.1" value="2" style="width:170px"><output id="lamOut">2.0</output></div></div>
+        <div class="field"><label class="label" for="horIn">Horizon <span class="nc">T</span></label><select id="horIn"><option>5</option><option selected>10</option><option>20</option></select></div>
+        <div class="field"><label class="label" for="mIn">Paths <span class="nc">M</span></label><select id="mIn"><option>500</option><option selected>2000</option><option>10000</option></select></div>
+        <div class="field"><label class="label" for="kIn">Arrival shown <span class="nc">k</span></label><div class="krow"><input type="range" id="kIn" min="1" max="10" step="1" value="3" style="width:150px"><output id="kOut">3</output></div></div>
+        <button class="btn primary" id="ppNew" type="button">Simulate again</button>
+      </div>
+      <div class="stats" id="ppTiles"></div>
+      <div class="cols two">
+        <div class="chart"><h3>12 sample paths of N(t)</h3><p class="sub">Each step is one arrival. Dashed: the mean λt.</p><div class="svgw" id="chPaths"></div></div>
+        <div class="chart"><h3 id="tauH">Interarrival times τ</h3><p class="sub">All τ<sub>1</sub>, …, τ<sub>10</sub> of all paths, as a density. Curve: λe<sup>−λt</sup>.</p><div class="svgw" id="chTau"></div></div>
+        <div class="chart"><h3 id="tkH">Arrival time T<sub>k</sub></h3><p class="sub">Curve: the Gamma(k, λ) (Erlang) density λ<sup>k</sup>t<sup>k−1</sup>e<sup>−λt</sup>/(k − 1)!.</p><div class="svgw" id="chTk"></div></div>
+        <div class="chart"><h3 id="ntH">Number of arrivals N(T)</h3><p class="sub">Ticks: Poisson(λT) probabilities.</p><div class="svgw" id="chNt"></div></div>
+      </div>
+      <div class="chart"><h3>Empirical and theoretical CDFs</h3><p class="sub">Steps: empirical CDFs of T<sub>1</sub>, …, T<sub>4</sub> (T<sub>1</sub> = τ<sub>1</sub>). Dashed: the Gamma(k, λ) CDFs, which for k = 1 is 1 − e<sup>−λt</sup>.</p><div class="svgw" id="chCdf"></div><div class="legend" id="cdfLeg"></div></div>
+      <div class="tablewrap"><table class="stack"><thead><tr><th>Variable</th><th class="num">mean<br><span class="nc">empirical / theory</span></th><th class="num">variance<br><span class="nc">empirical / theory</span></th><th class="num">KS distance</th><th class="num">5% critical value<br><span class="nc">1.36/√M</span></th><th>Agreement</th></tr></thead><tbody id="ppT"></tbody></table></div>
+      <ul class="findings" id="fPp"></ul>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h3x">
+    <div class="ph"><h2 id="h3x"><span class="tag">§3</span>Proofs</h2>
+      <p class="q">From the definition in §1 to the distributions of τ<sub>k</sub> and T<sub>n</sub>.</p></div>
+    <div class="inner">
+      <ol class="steps">
+        <li><b>First interarrival time.</b> The first arrival happens after t exactly when there are no arrivals in [0, t]:
+          <div class="math" style="margin-top:8px">P(τ<sub>1</sub> &gt; t) = P(N(t) = 0) = e<sup>−λt</sup>(λt)<sup>0</sup>/0! = e<sup>−λt</sup>, &nbsp;t ≥ 0<br>⇒ F(t) = 1 − e<sup>−λt</sup>, &nbsp;f(t) = λe<sup>−λt</sup>: &nbsp;τ<sub>1</sub> ~ Exp(λ), E τ<sub>1</sub> = 1/λ, Var τ<sub>1</sub> = 1/λ²</div></li>
+        <li><b>The next interarrival times.</b> Given T<sub>k</sub> = s (and everything before it), τ<sub>k+1</sub> &gt; t means no arrivals in (s, s + t]. By independent increments this interval does not depend on what happened in [0, s], and by stationary increments it has the same law as an interval of length t:
+          <div class="math" style="margin-top:8px">P(τ<sub>k+1</sub> &gt; t | T<sub>1</sub>, …, T<sub>k</sub>) = P(N(s + t) − N(s) = 0) = e<sup>−λt</sup></div>
+          The answer does not depend on the past, so τ<sub>k+1</sub> is independent of τ<sub>1</sub>, …, τ<sub>k</sub> and is again Exp(λ). By induction the τ<sub>k</sub> are i.i.d. Exp(λ). (Strictly, conditioning on the random time T<sub>k</sub> instead of a fixed time s uses the strong Markov property, which holds because T<sub>k</sub> is a stopping time.)</li>
+        <li><b>Memorylessness.</b> The exponential law is the one that "forgets": P(τ &gt; s + t | τ &gt; s) = e<sup>−λ(s+t)</sup>/e<sup>−λs</sup> = e<sup>−λt</sup> = P(τ &gt; t). Having already waited s does not change how long we still have to wait. It is the only continuous distribution with this property, which is why it appears for a process with independent, stationary increments.</li>
+        <li><b>Arrival times.</b> T<sub>n</sub> = τ<sub>1</sub> + … + τ<sub>n</sub>. The n-th arrival has happened by time t exactly when at least n arrivals are counted in [0, t]:
+          <div class="math" style="margin-top:8px">{T<sub>n</sub> ≤ t} = {N(t) ≥ n} ⇒ F<sub>T<sub>n</sub></sub>(t) = 1 − Σ<sub>j=0</sub><sup>n−1</sup> e<sup>−λt</sup>(λt)<sup>j</sup>/j!<br>
+          f<sub>T<sub>n</sub></sub>(t) = Σ<sub>j=0</sub><sup>n−1</sup> λe<sup>−λt</sup>(λt)<sup>j</sup>/j! − Σ<sub>j=1</sub><sup>n−1</sup> λe<sup>−λt</sup>(λt)<sup>j−1</sup>/(j − 1)! <span class="c">&nbsp;the sums telescope</span><br>
+          <span class="hl">f<sub>T<sub>n</sub></sub>(t) = λe<sup>−λt</sup>(λt)<sup>n−1</sup>/(n − 1)!, &nbsp;t ≥ 0</span> &nbsp;<span class="c">Gamma(n, λ), also called Erlang</span></div>
+          Differentiating term by term, the derivative of e<sup>−λt</sup>(λt)<sup>j</sup>/j! is λe<sup>−λt</sup>(λt)<sup>j−1</sup>/(j − 1)! − λe<sup>−λt</sup>(λt)<sup>j</sup>/j!, and all terms cancel except the last one.</li>
+        <li><b>A second proof.</b> The moment generating function of Exp(λ) is λ/(λ − s) for s &lt; λ. For a sum of independent variables the MGFs multiply, so T<sub>n</sub> has MGF (λ/(λ − s))<sup>n</sup>, which is the MGF of Gamma(n, λ). Since the MGF determines the distribution, T<sub>n</sub> ~ Gamma(n, λ). By linearity and independence, E T<sub>n</sub> = n/λ and Var T<sub>n</sub> = n/λ². ∎</li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="partbar"><b>Exercise 2 · Regression with a parabola</b><span>ŷ = a + bx + cx², and what R² measures</span></div>
+
+  <section class="block" aria-labelledby="h4x">
+    <div class="ph"><h2 id="h4x"><span class="tag">§4</span>The least-squares parabola</h2>
+      <p class="q">We minimise S(a, b, c) = Σ (y<sub>i</sub> − a − bx<sub>i</sub> − cx<sub>i</sub>²)², exactly as for the line but with one more coefficient.</p></div>
+    <div class="inner">
+      <ol class="steps">
+        <li><b>Normal equations.</b> Setting the three partial derivatives to zero:
+          <div class="math" style="margin-top:8px">∂S/∂a = −2 Σ (y<sub>i</sub> − ŷ<sub>i</sub>) = 0 &nbsp;&nbsp;⇒ Σ e<sub>i</sub> = 0<br>
+          ∂S/∂b = −2 Σ x<sub>i</sub>(y<sub>i</sub> − ŷ<sub>i</sub>) = 0 &nbsp;⇒ Σ x<sub>i</sub>e<sub>i</sub> = 0<br>
+          ∂S/∂c = −2 Σ x<sub>i</sub>²(y<sub>i</sub> − ŷ<sub>i</sub>) = 0 ⇒ Σ x<sub>i</sub>²e<sub>i</sub> = 0</div>
+          where e<sub>i</sub> = y<sub>i</sub> − ŷ<sub>i</sub> are the residuals. Written out:
+          <div class="math" style="margin-top:8px">⎡ n &nbsp;&nbsp;&nbsp;Σx &nbsp;&nbsp;Σx² ⎤ ⎡a⎤ &nbsp;&nbsp;⎡ Σy &nbsp;&nbsp;⎤<br>⎢ Σx &nbsp;&nbsp;Σx² &nbsp;Σx³ ⎥ ⎢b⎥ = ⎢ Σxy &nbsp;⎥<br>⎣ Σx² &nbsp;Σx³ &nbsp;Σx⁴ ⎦ ⎣c⎦ &nbsp;&nbsp;⎣ Σx²y ⎦ &nbsp;&nbsp;<span class="c">in matrix form XᵀX β = Xᵀy, X = [1, x, x²]</span></div></li>
+        <li><b>Solution.</b> If at least three x values are different, the columns 1, x, x² are linearly independent, XᵀX is positive definite, S is strictly convex and the system has exactly one solution β̂ = (XᵀX)<sup>−1</sup>Xᵀy, which is the minimum. With only two coefficients this reduces to b = s<sub>xy</sub>/s<sub>x</sub>² and a = ȳ − b x̄ of the linear case.</li>
+        <li><b>Geometry.</b> The normal equations say that the residual vector e is orthogonal to the three columns 1, x and x². So ŷ is the orthogonal projection of y onto the space spanned by them. The line is the projection onto the smaller space spanned by 1 and x.</li>
+      </ol>
+      <pre class="code"><span class="kw">function</span> fitParabola(xs, ys) {
+  <span class="kw">const</span> X = xs.map(x =&gt; [1, x, x * x]);
+  <span class="kw">const</span> [a, b, c] = jStat.lstsq(X, ys.map(y =&gt; [y])).map(r =&gt; r[0]);
+  <span class="kw">return</span> { a, b, c, fit: x =&gt; a + b * x + c * x * x };
+}</pre>
+      <div class="controls">
+        <div class="field"><label class="label" for="dsSel">Dataset</label>
+          <select id="dsSel">
+            <option value="cars" selected>cars · stopping distance vs speed (n = 50)</option>
+            <option value="sim">Simulated with adjustable curvature</option>
+            <option value="sym">Symmetric parabola y = x² + noise</option>
+            <option value="a2">Anscombe II (n = 11)</option>
+            <option value="own">Your data</option>
+          </select></div>
+        <div class="field" id="curvBox" hidden><label class="label" for="cIn">True curvature <span class="nc">c</span></label><div class="krow"><input type="range" id="cIn" min="0" max="1" step="0.05" value="0.3" style="width:160px"><output id="cOut">0.30</output><button class="btn" id="simNew" type="button">New sample</button></div></div>
+      </div>
+      <p class="note" id="dsNote"></p>
+      <div class="field" id="ownBox" hidden>
+        <label class="label" for="ownIn">One pair per line: x, y (a header line is skipped if present)</label>
+        <textarea id="ownIn" spellcheck="false"></textarea>
+        <div class="controls"><button class="btn primary" id="ownUse" type="button">Use this data</button><p class="status" id="ownStatus"></p></div>
+      </div>
+      <div class="cols two">
+        <div class="chart"><h3 id="fitH">Line and parabola</h3><div class="svgw" id="chFit"></div>
+          <div class="legend"><span class="c1"><i class="sw line"></i>least-squares line</span><span class="c2"><i class="sw line"></i>least-squares parabola</span></div></div>
+        <div class="chart"><h3>Residuals e = y − ŷ</h3><p class="sub">A curved pattern in the residuals of the line means the line misses part of the relation.</p><div class="svgw" id="chRes"></div>
+          <div class="legend"><span class="c1"><i class="sw" style="background:var(--s1);border-radius:50%;width:8px;height:8px"></i>line</span><span class="c2"><i class="sw" style="background:var(--s2);border-radius:50%;width:8px;height:8px"></i>parabola</span></div></div>
+      </div>
+      <div class="cols two">
+        <div class="chart"><h3>The normal equations for this dataset</h3><div class="math" id="neq"></div></div>
+        <div class="chart"><h3>Coefficients</h3><div class="tablewrap"><table id="coefT"></table></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h5x">
+    <div class="ph"><h2 id="h5x"><span class="tag">§5</span>The coefficient of determination</h2>
+      <p class="q">How much of the variation of y the fitted curve explains, and how this relates to r.</p></div>
+    <div class="inner">
+      <div class="cols two">
+        <div class="prose">
+          <h3>Definition and decomposition</h3>
+          <div class="math">SST = Σ (y<sub>i</sub> − ȳ)², &nbsp;SSR = Σ (ŷ<sub>i</sub> − ȳ)², &nbsp;SSE = Σ e<sub>i</sub>²<br>
+            <span class="hl">SST = SSR + SSE</span> &nbsp;&nbsp;⇒&nbsp;&nbsp; R² = SSR/SST = 1 − SSE/SST</div>
+          <p><b>Why the decomposition holds.</b> Write y<sub>i</sub> − ȳ = (ŷ<sub>i</sub> − ȳ) + e<sub>i</sub> and square. The cross term is 2Σ(ŷ<sub>i</sub> − ȳ)e<sub>i</sub> = 2Σŷ<sub>i</sub>e<sub>i</sub> − 2ȳΣe<sub>i</sub>. The second sum is 0 by the first normal equation, and the first is 0 because ŷ<sub>i</sub> = a + bx<sub>i</sub> + cx<sub>i</sub>² is a combination of 1, x<sub>i</sub>, x<sub>i</sub>², each orthogonal to e. So 0 ≤ R² ≤ 1. Both steps need the constant a in the model: without an intercept Σe<sub>i</sub> ≠ 0 in general and the two formulas for R² no longer agree.</p>
+          <h3><span class="nc">R²</span> is always a squared correlation</h3>
+          <p>Since Σe<sub>i</sub> = 0, the mean of ŷ is ȳ, and since e is orthogonal to ŷ, Cov(y, ŷ) = Cov(ŷ + e, ŷ) = Var(ŷ). Hence</p>
+          <div class="math">r(y, ŷ)² = Var(ŷ)² / (Var(y)·Var(ŷ)) = Var(ŷ)/Var(y) = SSR/SST = <span class="hl">R²</span></div>
+          <p>This holds for any least-squares fit with an intercept. R² is the squared correlation between the observed and the fitted values.</p>
+        </div>
+        <div class="prose">
+          <h3>Linear case versus parabola</h3>
+          <ul>
+            <li><b>Line.</b> ŷ = a + bx is an increasing or decreasing linear function of x, so r(y, ŷ) = |r(x, y)| and <span class="f">R² = r(x, y)²</span>. Here R² and the Pearson coefficient carry the same information.</li>
+            <li><b>Parabola.</b> ŷ is not a linear function of x, so r(y, ŷ) is no longer r(x, y). The parabola fits at least as well as the line (it can always choose c = 0), so <span class="f">R²<sub>parabola</sub> ≥ R²<sub>line</sub> = r(x, y)²</span>. More precisely
+              <div class="math" style="margin-top:6px">R²<sub>parabola</sub> = r(x, y)² + (1 − r(x, y)²) · r²<sub>y x²·x</sub></div>
+              where r<sub>y x²·x</sub> is the partial correlation of y and x² after removing the linear effect of x: the new term explains a share of what the line left unexplained.</li>
+            <li><b>When they coincide.</b> R²<sub>parabola</sub> = r(x, y)² exactly when the partial correlation is 0, which is the same as ĉ = 0: the best parabola is the line itself, because x² adds nothing that x does not already explain. In real data this happens only by chance; if the true relation is a line, R²<sub>parabola</sub> is just slightly larger than r². The other direction is more striking: for a symmetric parabola r(x, y) ≈ 0 while R²<sub>parabola</sub> ≈ 1.</li>
+            <li><b>Adjusted R².</b> Because adding a term never lowers R², it cannot be used by itself to choose between models. The adjusted value R̄² = 1 − (1 − R²)(n − 1)/(n − p − 1), with p = 1 for the line and p = 2 for the parabola, penalises the extra coefficient and can go down.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="stats" id="r2Tiles"></div>
+      <div class="chart"><h3>All datasets</h3><div class="tablewrap"><table class="stack"><thead><tr><th>Dataset</th><th class="num nc">n</th><th class="num nc">r(x, y)²</th><th class="num">R² line</th><th class="num">R² parabola</th><th class="num nc">r(y, ŷ)²<br>parabola</th><th class="num">adjusted R²<br><span class="nc">line / parabola</span></th><th class="num nc">ĉ</th><th class="num">partial r²<br><span class="nc">y, x² | x</span></th><th class="num">SSR + SSE − SST</th></tr></thead><tbody id="r2T"></tbody></table></div></div>
+      <div class="chart"><h3>R² of the parabola and r(x, y)² as the true curvature changes</h3><p class="sub">Simulated data y = 1 + x + c·x² + noise, x from 0 to 5, n = 50, averaged over 200 samples for each c. Even at c = 0 the parabola is slightly ahead, because ĉ is never exactly 0 in a sample. The gap grows with c, but slowly here: on [0, 5] x and x² have correlation about 0.97, so the line already follows much of the curve.</p><div class="svgw" id="chCurve"></div>
+        <div class="legend"><span class="c2"><i class="sw line"></i>R² parabola</span><span class="c1"><i class="sw line"></i>R² line = r(x, y)²</span></div></div>
+      <ul class="findings" id="fR2"></ul>
+    </div>
+  </section>
+
+  <div class="partbar"><b>Exercise 1.B · Cauchy–Schwarz and Hölder</b><span>|x · y| ≤ ‖x‖ ‖y‖</span></div>
+
+  <section class="block" aria-labelledby="h6x">
+    <div class="ph"><h2 id="h6x"><span class="tag">§6</span>The Cauchy–Schwarz inequality</h2>
+      <p class="q">For vectors x, y ∈ ℝⁿ with x · y = Σ x<sub>i</sub>y<sub>i</sub> and ‖x‖ = √(x · x).</p></div>
+    <div class="inner">
+      <div class="callout"><b>Theorem.</b> |x · y| ≤ ‖x‖ ‖y‖, with equality if and only if x and y are linearly dependent (one is a multiple of the other).</div>
+      <div class="cols two">
+        <div class="prose">
+          <h3>Proof with a quadratic</h3>
+          <p>If y = 0 both sides are 0. Otherwise, for every real t,</p>
+          <div class="math">0 ≤ ‖x − t y‖² = ‖x‖² − 2t (x · y) + t² ‖y‖²</div>
+          <p>A quadratic in t that is never negative has at most one real root, so its discriminant is not positive:</p>
+          <div class="math">4(x · y)² − 4‖x‖²‖y‖² ≤ 0 &nbsp;⇒&nbsp; <span class="hl">|x · y| ≤ ‖x‖ ‖y‖</span></div>
+          <p>Equality means the discriminant is 0, so there is a t with ‖x − ty‖ = 0, that is x = ty. Conversely, if x = ty both sides equal |t|‖y‖². ∎</p>
+          <p>Choosing t = (x · y)/‖y‖² (the minimum of the quadratic) gives the same result directly: ‖x‖² − (x · y)²/‖y‖² ≥ 0. Geometrically, x − ty is then the part of x orthogonal to y, and the inequality says that a projection is never longer than the vector.</p>
+        </div>
+        <div class="prose">
+          <h3>Second proof: Lagrange's identity</h3>
+          <div class="math">‖x‖²‖y‖² − (x · y)² = ½ Σ<sub>i</sub> Σ<sub>j</sub> (x<sub>i</sub>y<sub>j</sub> − x<sub>j</sub>y<sub>i</sub>)² ≥ 0</div>
+          <p>Expanding the right side gives ½(2Σx<sub>i</sub>²Σy<sub>j</sub>² − 2Σx<sub>i</sub>y<sub>i</sub>Σx<sub>j</sub>y<sub>j</sub>), which is the left side. It is 0 exactly when x<sub>i</sub>y<sub>j</sub> = x<sub>j</sub>y<sub>i</sub> for all pairs, i.e. when x and y are proportional.</p>
+          <h3>Normalisation of <span class="nc">r</span></h3>
+          <p>Take u<sub>i</sub> = x<sub>i</sub> − x̄ and v<sub>i</sub> = y<sub>i</sub> − ȳ. Then u · v = n s<sub>xy</sub>, ‖u‖ = √n s<sub>x</sub> and ‖v‖ = √n s<sub>y</sub>, so</p>
+          <div class="math">r = s<sub>xy</sub>/(s<sub>x</sub>s<sub>y</sub>) = (u · v)/(‖u‖‖v‖) = cos θ ∈ [−1, 1]</div>
+          <p>r is the cosine of the angle between the centred data vectors. |r| = 1 exactly when v = t·u, that is when all points lie on the line y − ȳ = t(x − x̄). The same inequality was used in §5 to show R² = r(y, ŷ)² ≤ 1, and for random variables it gives |Cov(X, Y)| ≤ σ<sub>X</sub>σ<sub>Y</sub>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h7x">
+    <div class="ph"><h2 id="h7x"><span class="tag">§7</span>Hölder's inequality</h2>
+      <p class="q">With ‖x‖<sub>p</sub> = (Σ|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup> and conjugate exponents 1/p + 1/q = 1, p, q &gt; 1.</p></div>
+    <div class="inner">
+      <div class="callout"><b>Theorem.</b> Σ |x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub> ‖y‖<sub>q</sub>. For p = q = 2 this is Cauchy–Schwarz.</div>
+      <ol class="steps">
+        <li><b>Young's inequality.</b> For a, b ≥ 0: <span class="f">ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q</span>. If a or b is 0 this is clear. Otherwise ln is concave and 1/p + 1/q = 1, so ln(a<sup>p</sup>/p + b<sup>q</sup>/q) ≥ (1/p)ln a<sup>p</sup> + (1/q)ln b<sup>q</sup> = ln(ab). Equality holds when a<sup>p</sup> = b<sup>q</sup>.</li>
+        <li><b>Normalise.</b> If ‖x‖<sub>p</sub> or ‖y‖<sub>q</sub> is 0 there is nothing to prove. Otherwise apply Young to a = |x<sub>i</sub>|/‖x‖<sub>p</sub>, b = |y<sub>i</sub>|/‖y‖<sub>q</sub> and add over i:
+          <div class="math" style="margin-top:8px">Σ |x<sub>i</sub>y<sub>i</sub>| / (‖x‖<sub>p</sub>‖y‖<sub>q</sub>) ≤ (1/p)·Σ|x<sub>i</sub>|<sup>p</sup>/‖x‖<sub>p</sub><sup>p</sup> + (1/q)·Σ|y<sub>i</sub>|<sup>q</sup>/‖y‖<sub>q</sub><sup>q</sup> = 1/p + 1/q = 1</div></li>
+        <li><b>Equality.</b> Equality needs equality in every Young step: |x<sub>i</sub>|<sup>p</sup>/‖x‖<sub>p</sub><sup>p</sup> = |y<sub>i</sub>|<sup>q</sup>/‖y‖<sub>q</sub><sup>q</sup> for all i, i.e. |y<sub>i</sub>| proportional to |x<sub>i</sub>|<sup>p−1</sup>. For p = 2 this is again proportionality. Since |Σx<sub>i</sub>y<sub>i</sub>| ≤ Σ|x<sub>i</sub>y<sub>i</sub>|, Hölder also bounds |x · y|. ∎</li>
+        <li><b>In probability.</b> The same proof with expectations gives E|XY| ≤ (E|X|<sup>p</sup>)<sup>1/p</sup>(E|Y|<sup>q</sup>)<sup>1/q</sup>. It is used, for instance, to show that a finite p-th moment implies finite lower moments, and that E|XY| &lt; ∞ when X and Y have finite variances (the Fubini step in the proof that independence implies zero correlation).</li>
+      </ol>
+      <div class="controls">
+        <div class="field"><label class="label" for="pIn">Exponent <span class="nc">p</span></label><div class="krow"><input type="range" id="pIn" min="1.1" max="6" step="0.1" value="3" style="width:180px"><output id="pOut">3.0</output></div></div>
+        <button class="btn" id="hNew" type="button">New vectors</button>
+        <button class="btn" id="hEq" type="button">Make it an equality</button>
+      </div>
+      <div class="cols two">
+        <div class="chart"><h3 id="hH">Two vectors in ℝ⁶</h3><div class="tablewrap"><table id="hT"></table></div><div class="stats" id="hTiles" style="margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
+        <div class="chart"><h3 id="hhH">Ratio Σ|x<sub>i</sub>y<sub>i</sub>| / (‖x‖<sub>p</sub>‖y‖<sub>q</sub>) for 5,000 random pairs</h3><p class="sub">Normal random vectors in ℝ⁶. The ratio never goes above 1 (dashed).</p><div class="svgw" id="chHold"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h8x">
+    <div class="ph"><h2 id="h8x"><span class="tag">§8</span>Conclusions</h2></div>
+    <div class="inner"><ul class="findings" id="fConc"></ul></div>
+  </section>
+</div>
+<div id="tip" hidden></div>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const tick = () => new Promise(r => setTimeout(r, 0));
+const int = v => Math.round(v).toLocaleString('en-US');
+const SUPD = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+const sup = e => String(e).split('').map(c => SUPD[c]).join('');
+const pow10 = e => e === 0 ? '1' : e === 1 ? '10' : '10' + sup(e);
+const sci = (v, d) => { const [a, e] = v.toExponential(d).split('e'); return a + '×10' + sup(+e); };
+const z0 = s => /^-0\.?0*$/.test(s) ? s.slice(1) : s;
+function fs(v, s = 3) {
+  if (!Number.isFinite(v)) return '—'; if (v === 0) return '0';
+  const a = Math.abs(v); if (a >= 1e7 || a < 1e-3) return sci(v, s - 1);
+  const d = Math.max(0, s - 1 - Math.floor(Math.log10(a))); return v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+}
+const pct = (v, d = 1) => Number.isFinite(v) ? (v * 100).toFixed(d) + '%' : '—';
+function pp(v) { if (!Number.isFinite(v)) return '—'; if (v === 0) return '0'; if (v < 1e-4) return sci(v, 1); return v < 0.01 ? v.toFixed(4) : v.toFixed(3); }
+const nLab = v => v < 1 ? pow10(Math.round(Math.log10(v))) : v >= 1e4 && Math.log10(v) % 1 === 0 ? pow10(Math.log10(v)) : int(v);
+
+function logGrid(n, N) { const out = []; let last = 0; for (let i = 0; i < N; i++) { const k = Math.round(Math.pow(n, i / (N - 1))); if (k > last) { out.push(k); last = k; } } return out; }
+const NSV = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NSV, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (parent) parent.appendChild(e); return e; }
+function txt(s, x, y, cls, anchor, content) { const t = el('text', { x, y, class: cls, 'text-anchor': anchor || 'start' }, s); t.textContent = content; return t; }
+const tip = $('tip');
+function showTip(ev, strong, lines) {
+  tip.textContent = ''; const s = document.createElement('strong'); s.textContent = strong; tip.appendChild(s);
+  for (const l of lines) { const d = document.createElement('div'); if (Array.isArray(l)) { const k = document.createElement('span'); k.className = 'k ' + l[0]; d.appendChild(k); d.appendChild(document.createTextNode(l[1])); } else d.textContent = l; tip.appendChild(d); }
+  tip.hidden = false; const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14; if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px';
+}
+const hideTip = () => { tip.hidden = true; };
+function niceTicks(lo, hi, count = 4) {
+  const span = hi - lo; if (span <= 0) return [lo];
+  const raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw;
+  const out = []; for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9 * Math.abs(step); v += step) out.push(+v.toFixed(10)); return out;
+}
+function tickLab(v) { const a = Math.abs(v); if (a >= 1e4) return (v / 1000).toLocaleString('en-US') + 'k'; return String(+v.toPrecision(6)); }
+function svgBox(wrap, h) { wrap.textContent = ''; const w = Math.max(220, wrap.clientWidth); return { s: el('svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: 'img' }, wrap), w, h }; }
+function marker(s, shape, x, y, cls, r = 4.5) {
+  if (shape === 'circle') return el('circle', { cx: x, cy: y, r, class: cls + ' mk' }, s);
+  if (shape === 'square') return el('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, class: cls + ' mk' }, s);
+  return el('path', { d: `M${x},${y - r - 1} L${x + r + 1},${y + r} L${x - r - 1},${y + r}Z`, class: cls + ' mk' }, s);
+}
+const pathD = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+function logX(s, lo, hi, m, w, h, label) {
+  const L0 = Math.log10(lo), L1 = Math.log10(hi), X = v => m.l + (Math.log10(v) - L0) / (L1 - L0 || 1) * (w - m.l - m.r);
+  for (let e = Math.ceil(L0 - 1e-9); e <= L1 + 1e-9; e++) { const v = 10 ** e; if (w < 420 && e % 2 && e !== Math.round(L1)) continue; txt(s, X(v), h - m.b + 15, 'g-t', 'middle', nLab(v)); el('line', { x1: X(v), x2: X(v), y1: h - m.b, y2: h - m.b + 4, class: 'g-axis' }, s); }
+  el('line', { x1: m.l, x2: w - m.r, y1: h - m.b + .5, y2: h - m.b + .5, class: 'g-axis' }, s);
+  if (label) txt(s, w - m.r, h - 2, 'g-tl', 'end', label);
+  return X;
+}
+function linY(s, lo, hi, m, w, h, fmt, count = 4) {
+  const Y = v => h - m.b - (v - lo) / (hi - lo || 1) * (h - m.t - m.b);
+  for (const t of niceTicks(lo, hi, count)) { el('line', { x1: m.l, x2: w - m.r, y1: Y(t), y2: Y(t), class: 'g-hair' }, s); txt(s, m.l - 6, Y(t) + 3.5, 'g-t', 'end', fmt ? fmt(t) : tickLab(t)); }
+  return Y;
+}
+function logY(s, lo, hi, m, w, h) {
+  const L0 = Math.floor(Math.log10(lo)), L1 = Math.ceil(Math.log10(hi)), Y = v => h - m.b - (Math.log10(Math.max(v, 10 ** L0)) - L0) / (L1 - L0 || 1) * (h - m.t - m.b);
+  const every = Math.ceil((L1 - L0) / 6);
+  for (let e = L0; e <= L1; e++) { if ((e - L0) % every) continue; el('line', { x1: m.l, x2: w - m.r, y1: Y(10 ** e), y2: Y(10 ** e), class: 'g-hair' }, s); txt(s, m.l - 6, Y(10 ** e) + 3.5, 'g-t', 'end', pow10(e)); }
+  return Y;
+}
+function crosshair(s, m, w, h, xs, onIdx) {
+  const cross = el('line', { x1: 0, x2: 0, y1: m.t, y2: h - m.b, class: 'g-cross', visibility: 'hidden' }, s);
+  const hit = el('rect', { x: m.l - 8, y: m.t, width: w - m.l - m.r + 16, height: h - m.t - m.b, fill: 'transparent' }, s);
+  const move = ev => {
+    const r = s.getBoundingClientRect(), x = ev.clientX - r.left; let lo = 0, hi = xs.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (xs[mid] < x) lo = mid; else hi = mid; }
+    const i = Math.abs(xs[lo] - x) <= Math.abs(xs[hi] - x) ? lo : hi;
+    cross.setAttribute('x1', xs[i]); cross.setAttribute('x2', xs[i]); cross.setAttribute('visibility', 'visible'); onIdx(ev, i);
+  };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
+}
+function drawHist(wrap, c) {
+  const { s, w, h } = svgBox(wrap, c.h || 130), m = { l: c.ml ?? 34, r: 8, t: 8, b: 24 };
+  const X = v => m.l + (v - c.lo) / (c.hi - c.lo) * (w - m.l - m.r);
+  const vals = c.vals, nb = vals.length;
+  let yMax = 0; for (let i = 0; i < nb; i++) yMax = Math.max(yMax, vals[i], c.exp ? c.exp[i] : 0);
+  if (c.curve) for (let i = 0; i <= 60; i++) yMax = Math.max(yMax, c.curve(c.lo + i / 60 * (c.hi - c.lo)));
+  yMax = yMax * 1.08 || 1;
+  const Y = linY(s, 0, yMax, m, w, h, c.yfmt, 3);
+  for (const t of niceTicks(c.lo, c.hi, w < 300 ? 3 : 4)) txt(s, X(t), h - m.b + 14, 'g-t', 'middle', c.xfmt ? c.xfmt(t) : tickLab(t));
+  el('line', { x1: m.l, x2: w - m.r, y1: h - m.b + .5, y2: h - m.b + .5, class: 'g-axis' }, s);
+  for (let i = 0; i < nb; i++) {
+    const x0 = X(c.edges[i]), x1 = X(c.edges[i + 1]), bw = x1 - x0, gap = bw > 4 ? 1 : 0;
+    if (vals[i] > 0) el('rect', { x: x0 + gap / 2, y: Y(vals[i]), width: Math.max(1, bw - gap), height: Y(0) - Y(vals[i]), class: c.cls }, s);
+    if (c.exp && c.exp[i] > yMax * 0.004 && bw >= 3) el('line', { x1: x0, x2: x1, y1: Y(c.exp[i]), y2: Y(c.exp[i]), class: 'b-exp' }, s);
+  }
+  if (c.curve) { const pts = []; for (let i = 0; i <= 160; i++) { const v = c.lo + i / 160 * (c.hi - c.lo); pts.push([X(v), Y(c.curve(v))]); } el('path', { d: pathD(pts), class: 'g-curve' }, s); }
+  for (const v of c.vlines || []) { if (v.x < c.lo || v.x > c.hi) continue; const l = el('line', { x1: X(v.x), x2: X(v.x), y1: m.t, y2: h - m.b, class: 'g-vl' }, s); l.style.stroke = v.color; if (v.dash) l.setAttribute('stroke-dasharray', '5 4'); }
+  if (c.xlabel) txt(s, w - m.r, h - 2, 'g-tl', 'end', c.xlabel);
+  const mids = []; for (let i = 0; i < nb; i++) mids.push((X(c.edges[i]) + X(c.edges[i + 1])) / 2);
+  const hit = el('rect', { x: m.l, y: m.t, width: w - m.l - m.r, height: h - m.t - m.b, fill: 'transparent' }, s);
+  const move = ev => { const r = s.getBoundingClientRect(), x = ev.clientX - r.left; let best = 0; for (let i = 1; i < nb; i++) if (Math.abs(mids[i] - x) < Math.abs(mids[best] - x)) best = i; showTip(ev, c.tipT(best), c.tipL(best)); };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerleave', hideTip);
+}
+
+const neg = s => String(s).replace(/^-/, '−');
+const f4 = v => neg(fs(v, 4));
+const fx = (v, d) => neg(v.toFixed(d));
+const li = a => a.map(x => `<li>${x}</li>`).join('');
+const tile = (l, v, s, big) => `<div class="stat"><span class="label">${l}</span><span class="v"${big ? '' : ' style="font-size:22px"'}>${v}</span><span class="s">${s}</span></div>`;
+const KMAX = 10;
+
+const PP = { lam: 2, T: 10, M: 2000, k: 3, S: null };
+
+function simulate() {
+  const { lam, T, M } = PP, arr = Array.from({ length: KMAX + 1 }, () => new Float64Array(M));
+  const tau = new Float64Array(M * KMAX), NT = new Int32Array(M), paths = [];
+  for (let j = 0; j < M; j++) {
+    let t = 0, n = 0, c = 0; const keep = j < 12 ? [] : null;
+    while (t <= T || n < KMAX) {
+      const w = -Math.log(1 - Math.random()) / lam; t += w; n++;
+      if (n <= KMAX) { arr[n][j] = t; tau[j * KMAX + n - 1] = w; }
+      if (t <= T) { c++; if (keep) keep.push(t); }
+    }
+    NT[j] = c; if (keep) paths.push(keep);
+  }
+  PP.S = { arr, tau, NT, paths };
+}
+
+const sorted = a => Float64Array.from(a).sort();
+function ksDist(sortedArr, F) {
+  const n = sortedArr.length; let d = 0;
+  for (let i = 0; i < n; i++) { const f = F(sortedArr[i]); d = Math.max(d, (i + 1) / n - f, f - i / n); }
+  return d;
+}
+const ecdf = (s, t) => { let lo = 0, hi = s.length; while (lo < hi) { const m = (lo + hi) >> 1; if (s[m] <= t) lo = m + 1; else hi = m; } return lo / s.length; };
+const poisPmf = (k, L) => k < 0 ? 0 : Math.exp(k * Math.log(L) - L - jStat.gammaln(k + 1));
+const gPdf = (k, lam) => t => jStat.gamma.pdf(t, k, 1 / lam);
+const gCdf = (k, lam) => t => t <= 0 ? 0 : jStat.gamma.cdf(t, k, 1 / lam);
+
+function densHist(wrap, data, lo, hi, nb, pdf, cls, xlabel, tipName) {
+  const edges = Array.from({ length: nb + 1 }, (_, i) => lo + (hi - lo) * i / nb), cnt = new Float64Array(nb), bw = (hi - lo) / nb;
+  for (const v of data) { const i = Math.floor((v - lo) / bw); if (i >= 0 && i < nb) cnt[i]++; }
+  const N = data.length, vals = Array.from(cnt, c => c / (N * bw));
+  drawHist(wrap, { lo, hi, edges, vals, curve: pdf, cls, h: 220, ml: 40, xlabel,
+    tipT: i => `${tipName} in [${fs(edges[i], 3)}, ${fs(edges[i + 1], 3)})`,
+    tipL: i => [`observed: ${int(cnt[i])} (${pct(cnt[i] / N)})`, `density ${fs(vals[i], 3)}, theory ${fs(pdf((edges[i] + edges[i + 1]) / 2), 3)} at the midpoint`] });
+}
+
+function renderPaths() {
+  const { lam, T } = PP, P = PP.S.paths, { s, w, h } = svgBox($('chPaths'), 220), m = { l: 40, r: 10, t: 8, b: 24 };
+  const top = Math.max(lam * T, ...P.map(p => p.length)) * 1.05;
+  const Y = linY(s, 0, top, m, w, h, null, 4), X = linX(s, 0, T, m, w, h, 't');
+  P.forEach((p, j) => {
+    const pts = [[X(0), Y(0)]]; p.forEach((t, i) => { pts.push([X(t), Y(i)]); pts.push([X(t), Y(i + 1)]); }); pts.push([X(T), Y(p.length)]);
+    el('path', { d: pathD(pts), class: j === 0 ? 'ln c2' : 'g-path' }, s);
+  });
+  el('line', { x1: X(0), x2: X(T), y1: Y(0), y2: Y(lam * T), class: 'g-mean' }, s);
+  const xs = Array.from({ length: 101 }, (_, i) => T * i / 100);
+  crosshair(s, m, w, h, xs.map(X), (ev, i) => { const t = xs[i], c = P[0].filter(v => v <= t).length; showTip(ev, `t = ${fs(t, 3)}`, [['c2', `highlighted path: N(t) = ${c}`], `mean λt = ${fs(lam * t, 3)}`]); });
+}
+
+function renderPP() {
+  const { lam, T, M, k } = PP, S = PP.S;
+  $('lamOut').textContent = lam.toFixed(1); $('kOut').textContent = k;
+  renderPaths();
+  const tHi = Math.log(1000) / lam;
+  densHist($('chTau'), S.tau, 0, tHi, 40, t => lam * Math.exp(-lam * t), 'f-ec', 'τ', 'τ');
+  $('tkH').innerHTML = `Arrival time T<sub>${k}</sub>`;
+  densHist($('chTk'), S.arr[k], 0, jStat.gamma.inv(0.999, k, 1 / lam), 40, gPdf(k, lam), 'f-s3', 't', 'T' + k);
+  const L = lam * T, lo = Math.max(0, Math.floor(L - 4.5 * Math.sqrt(L))), hi = Math.ceil(L + 4.5 * Math.sqrt(L)) + 1;
+  const edges = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i - 0.5), cnt = new Float64Array(hi - lo);
+  for (const n of S.NT) if (n >= lo && n < hi) cnt[n - lo]++;
+  const exp = Array.from(cnt, (_, i) => poisPmf(lo + i, L));
+  $('ntH').innerHTML = `Number of arrivals N(T), T = ${T}`;
+  drawHist($('chNt'), { lo: lo - 0.5, hi: hi - 0.5, edges, vals: Array.from(cnt, c => c / M), exp, cls: 'f-sha', h: 220, ml: 40, xlabel: 'n', yfmt: t => (t * 100).toFixed(0) + '%',
+    tipT: i => `N(T) = ${lo + i}`, tipL: i => [`observed: ${int(cnt[i])} (${pct(cnt[i] / M)})`, `Poisson(${fs(L, 3)}): ${pct(exp[i])}`] });
+  renderCdf();
+  renderPPTable();
+}
+
+function renderCdf() {
+  const { lam } = PP, S = PP.S, { s, w, h } = svgBox($('chCdf'), 240), m = { l: 40, r: 10, t: 8, b: 24 };
+  const hiT = jStat.gamma.inv(0.995, 4, 1 / lam), Y = linY(s, 0, 1, m, w, h, t => t.toFixed(2), 4), X = linX(s, 0, hiT, m, w, h, 't');
+  const SS = [1, 2, 3, 4].map(k => sorted(S.arr[k])), grid = Array.from({ length: 201 }, (_, i) => hiT * i / 200);
+  [1, 2, 3, 4].forEach((k, j) => {
+    const F = gCdf(k, lam);
+    const p = el('path', { d: pathD(grid.map(t => [X(t), Y(F(t))])), class: 'ln thin cI' }, s); p.setAttribute('stroke-dasharray', '4 4');
+    const srt = SS[j], n = srt.length, step = Math.max(1, Math.floor(n / 400)), pts = [[X(0), Y(0)]];
+    for (let i = 0; i < n; i += step) { if (srt[i] > hiT) break; pts.push([X(srt[i]), Y(i / n)]); pts.push([X(srt[i]), Y((i + step < n ? i + 1 : n) / n)]); }
+    pts.push([X(hiT), Y(ecdf(srt, hiT))]);
+    el('path', { d: pathD(pts), class: 'ln c' + (j + 1) }, s);
+  });
+  crosshair(s, m, w, h, grid.map(X), (ev, i) => { const t = grid[i]; showTip(ev, `t = ${fs(t, 3)}`, [1, 2, 3, 4].map((k, j) => ['c' + k, `T${k}: empirical ${ecdf(SS[j], t).toFixed(3)}, Gamma ${gCdf(k, lam)(t).toFixed(3)}`])); });
+  $('cdfLeg').innerHTML = [1, 2, 3, 4].map(k => `<span class="c${k} nc"><i class="sw line"></i>T${'₀₁₂₃₄'[k]}${k === 1 ? ' = τ₁' : ''}</span>`).join('') + '<span class="cI nc"><i class="sw dash" style="border-top-width:1px"></i>Gamma(k, λ) CDF</span>';
+}
+
+let PPR = null;
+function renderPPTable() {
+  const { lam, T, M } = PP, S = PP.S, L = lam * T, rows = [];
+  const add = (name, theory, data, mT, vT, F) => {
+    const arr = Array.from(data), me = jStat.mean(arr), va = jStat.variance(arr, true), d = ksDist(sorted(data), F), crit = 1.36 / Math.sqrt(arr.length);
+    rows.push({ name, theory, me, mT, va, vT, d, crit, n: arr.length });
+  };
+  add(`τ (all ${KMAX} per path)`, 'Exp(λ)', S.tau, 1 / lam, 1 / lam ** 2, t => t <= 0 ? 0 : 1 - Math.exp(-lam * t));
+  for (const k of [1, 2, 3, 5, KMAX]) add(`T<sub>${k}</sub>`, `Gamma(${k}, λ)`, S.arr[k], k / lam, k / lam ** 2, gCdf(k, lam));
+  const nt = Array.from(S.NT), ntS = sorted(S.NT);
+  let dN = 0, cum = 0; for (let n = 0; n <= Math.max(...nt); n++) { cum += poisPmf(n, L); dN = Math.max(dN, Math.abs(ecdf(ntS, n) - cum)); }
+  rows.push({ name: 'N(T)', theory: `Poisson(λT)`, me: jStat.mean(nt), mT: L, va: jStat.variance(nt, true), vT: L, d: dN, crit: 1.36 / Math.sqrt(M), n: M, disc: true });
+  $('ppT').innerHTML = rows.map(r => `<tr><td class="nw"><b>${r.name}</b> ~ ${r.theory}</td><td class="num" data-l="mean, empirical / theory">${fs(r.me, 4)} / ${fs(r.mT, 4)}</td><td class="num" data-l="variance, empirical / theory">${fs(r.va, 4)} / ${fs(r.vT, 4)}</td><td class="num" data-l="KS distance">${r.d.toFixed(4)}</td><td class="num" data-l="5% critical value">${r.crit.toFixed(4)}</td><td><span class="verdict ${r.d < r.crit ? 'ok' : 'bad'}">${r.d < r.crit ? 'consistent' : 'rejected at 5%'}</span></td></tr>`).join('');
+  PPR = rows;
+  const t1 = Array.from(S.arr[1]), t2 = Array.from(S.arr[2], (v, j) => v - S.arr[1][j]);
+  const rho = jStat.corrcoeff(t1, t2), sq = 1 / lam;
+  let a = 0, b = 0; for (const v of S.tau) { if (v > sq) { a++; if (v > 2 * sq) b++; } }
+  const ok = rows.filter(r => r.d < r.crit).length;
+  $('ppTiles').innerHTML = [
+    tile('Rate <span class="nc">λ</span>', fs(lam, 2), `${int(M)} paths on [0, ${T}]`, true),
+    tile('Mean interarrival', fs(rows[0].me, 4), `theory 1/λ = ${fs(1 / lam, 4)}`, true),
+    tile('Mean of <span class="nc">N(T)</span>', fs(rows[rows.length - 1].me, 4), `theory λT = ${fs(L, 4)}`, true),
+    tile('Variance of <span class="nc">N(T)</span>', fs(rows[rows.length - 1].va, 4), `theory λT = ${fs(L, 4)}`, true)
+  ].join('');
+  $('fPp').innerHTML = li([
+    `The pooled interarrival times (${int(rows[0].n)} values) have mean ${fs(rows[0].me, 4)} and variance ${fs(rows[0].va, 4)}, against 1/λ = ${fs(1 / lam, 4)} and 1/λ² = ${fs(1 / lam ** 2, 4)}. The histogram follows λe<sup>−λt</sup> and the KS distance ${rows[0].d.toFixed(4)} is ${rows[0].d < rows[0].crit ? 'below' : 'above'} the 5% critical value ${rows[0].crit.toFixed(4)}.`,
+    `The arrival times T<sub>k</sub> have means close to k/λ and variances close to k/λ², and their histograms and CDFs follow the Gamma(k, λ) curves. As k grows the shape moves from the exponential (k = 1) towards a bell, as the central limit theorem predicts for a sum of k i.i.d. waits. ${ok} of the ${rows.length} rows of the table pass the KS check at the 5% level${ok < rows.length ? ' (at the 5% level about one test in twenty fails by chance; pressing "Simulate again" gives a new sample)' : ''}.`,
+    `N(T) has mean ${fs(rows[rows.length - 1].me, 4)} and variance ${fs(rows[rows.length - 1].va, 4)}, both close to λT = ${fs(L, 4)}, as for a Poisson(λT) variable. (For a discrete variable the KS critical value is only approximate.)`,
+    `Independence and lack of memory in the sample: the correlation between τ<sub>1</sub> and τ<sub>2</sub> is ${fx(rho, 4)} (about ±${(2 / Math.sqrt(M)).toFixed(3)} is expected by chance), and among the waits longer than 1/λ, the share longer than 2/λ is ${(b / a).toFixed(4)}, against P(τ &gt; 1/λ) = e<sup>−1</sup> = ${Math.exp(-1).toFixed(4)}.`
+  ]);
+}
+
+const CARS = {
+  x: [4, 4, 7, 7, 8, 9, 10, 10, 10, 11, 11, 12, 12, 12, 12, 13, 13, 13, 13, 14, 14, 14, 14, 15, 15, 15, 16, 16, 17, 17, 17, 18, 18, 18, 18, 19, 19, 19, 20, 20, 20, 20, 20, 22, 23, 24, 24, 24, 24, 25],
+  y: [2, 10, 4, 22, 16, 10, 18, 26, 34, 17, 28, 14, 20, 24, 28, 26, 34, 34, 46, 26, 36, 60, 80, 20, 26, 54, 32, 40, 32, 40, 50, 42, 56, 76, 84, 36, 46, 68, 32, 48, 52, 56, 64, 66, 54, 70, 92, 93, 120, 85]
+};
+const A2 = { x: [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5], y: [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74] };
+const OWN_DEFAULT = `temperature,yield
+10,32
+12,41
+14,47
+16,56
+18,60
+20,65
+22,67
+24,70
+26,69
+28,70
+30,67
+32,64`;
+
+const SIMP = { c: 0.3, data: null }; let SYM = null, OWN = null, CUR = null;
+function simData(c, n = 50) { const x = [], y = []; for (let i = 0; i < n; i++) { const v = 5 * Math.random(); x.push(v); y.push(1 + v + c * v * v + 2 * jStat.normal.sample(0, 1)); } return { x, y }; }
+function symData() { const x = [], y = []; for (let i = 0; i < 60; i++) { const v = -3 + 6 * Math.random(); x.push(v); y.push(v * v + 0.8 * jStat.normal.sample(0, 1)); } return { x, y }; }
+function dataset(id) {
+  if (id === 'cars') return { id, name: 'cars', xName: 'speed (mph)', yName: 'stopping distance (ft)', ...CARS,
+    note: 'Speed of 50 cars and the distance they needed to stop, recorded in the 1920s (Ezekiel, 1930), the cars dataset in R. Physics suggests a parabola here: the distance covered during the reaction time grows like the speed v and the braking distance like v², so d ≈ bv + cv².' };
+  if (id === 'sim') { if (!SIMP.data) SIMP.data = simData(SIMP.c); return { id, name: `simulated, c = ${SIMP.c.toFixed(2)}`, xName: 'x', yName: 'y', ...SIMP.data,
+    note: `50 points with x uniform on [0, 5] and y = 1 + x + ${SIMP.c.toFixed(2)}·x² + ε, ε ~ N(0, 2²). With c = 0 the true relation is a straight line.` }; }
+  if (id === 'sym') { if (!SYM) SYM = symData(); return { id, name: 'symmetric parabola', xName: 'x', yName: 'y', ...SYM,
+    note: '60 points with x uniform on [−3, 3] and y = x² + ε, ε ~ N(0, 0.8²). y depends strongly on x, but the dependence is symmetric, so the best straight line is almost flat.' }; }
+  if (id === 'a2') return { id, name: 'Anscombe II', xName: 'x', yName: 'y', ...A2,
+    note: 'Anscombe (1973), "Graphs in statistical analysis", The American Statistician 27(1), dataset II. Its straight line and r are the same as for the other three datasets of the quartet, but the points lie on a parabola.' };
+  return OWN;
+}
+
+function lin(xs, ys) {
+  const n = xs.length, mx = jStat.mean(xs), my = jStat.mean(ys);
+  let sxx = 0, sxy = 0, syy = 0; for (let i = 0; i < n; i++) { sxx += (xs[i] - mx) ** 2; sxy += (xs[i] - mx) * (ys[i] - my); syy += (ys[i] - my) ** 2; }
+  const b = sxy / sxx; return { a: my - b * mx, b, r: sxy / Math.sqrt(sxx * syy), mx, my };
+}
+function fitParabola(xs, ys) {
+  const X = xs.map(x => [1, x, x * x]);
+  const [a, b, c] = jStat.lstsq(X, ys.map(y => [y])).map(r => r[0]);
+  return { a, b, c, fit: x => a + b * x + c * x * x };
+}
+function analyse(D) {
+  const xs = D.x, ys = D.y, n = xs.length, L = lin(xs, ys), P = fitParabola(xs, ys), my = L.my;
+  const yh = xs.map(P.fit), yl = xs.map(x => L.a + L.b * x), e = ys.map((y, i) => y - yh[i]), el_ = ys.map((y, i) => y - yl[i]);
+  let SST = 0, SSR = 0, SSE = 0, SSEl = 0; for (let i = 0; i < n; i++) { SST += (ys[i] - my) ** 2; SSR += (yh[i] - my) ** 2; SSE += e[i] ** 2; SSEl += el_[i] ** 2; }
+  const R2 = 1 - SSE / SST, R2l = L.r ** 2, ryh2 = jStat.corrcoeff(ys, yh) ** 2;
+  const x2 = xs.map(x => x * x), Lz = lin(xs, x2), ez = x2.map((z, i) => z - Lz.a - Lz.b * xs[i]);
+  const pr2 = jStat.corrcoeff(el_, ez) ** 2, rxx2 = jStat.corrcoeff(xs, x2);
+  const adjL = 1 - (1 - R2l) * (n - 1) / (n - 2), adjP = 1 - (1 - R2) * (n - 1) / (n - 3);
+  const S = k => xs.reduce((s, x) => s + x ** k, 0), Sy = k => xs.reduce((s, x, i) => s + x ** k * ys[i], 0);
+  return { n, L, P, yh, yl, e, el: el_, SST, SSR, SSE, SSEl, R2, R2b: SSR / SST, R2l, ryh2, pr2, rxx2, adjL, adjP, ident: R2l + (1 - R2l) * pr2,
+    sums: { n, x: S(1), x2: S(2), x3: S(3), x4: S(4), y: Sy(0), xy: Sy(1), x2y: Sy(2) }, sumE: e.reduce((a, b) => a + b, 0) };
+}
+
+function linX(s, lo, hi, m, w, h, label) {
+  const X = v => m.l + (v - lo) / (hi - lo || 1) * (w - m.l - m.r);
+  for (const t of niceTicks(lo, hi, w < 360 ? 3 : 5)) txt(s, X(t), h - m.b + 15, 'g-t', 'middle', tickLab(t));
+  el('line', { x1: m.l, x2: w - m.r, y1: h - m.b + .5, y2: h - m.b + .5, class: 'g-axis' }, s);
+  if (label) txt(s, w - m.r, h - 2, 'g-tl', 'end', label);
+  return X;
+}
+const pad = (lo, hi, f = 0.06) => { const d = (hi - lo) * f || 1; return [lo - d, hi + d]; };
+let CLIP = 0;
+function plotFrame(wrap, H, xr, yr, xName, yName) {
+  const { s, w, h } = svgBox(wrap, H), m = { l: 46, r: 12, t: 10, b: 30 };
+  const [xl, xh] = pad(...xr), [yl, yh] = pad(...yr);
+  const Y = linY(s, yl, yh, m, w, h, null, 4), X = linX(s, xl, xh, m, w, h, xName);
+  if (yName) txt(s, m.l + 4, m.t + 10, 'g-tl', 'start', yName);
+  const id = 'clip' + (++CLIP), cp = el('clipPath', { id }, s); el('rect', { x: m.l, y: m.t, width: w - m.l - m.r, height: h - m.t - m.b }, cp);
+  const g = el('g', { 'clip-path': `url(#${id})` }, s);
+  return { s, g, X, Y, xl, xh, yl, yh, m, w, h };
+}
+const curvePath = (F, f, cls) => el('path', { d: pathD(Array.from({ length: 161 }, (_, i) => { const x = F.xl + (F.xh - F.xl) * i / 160; return [F.X(x), F.Y(f(x))]; })), class: cls }, F.g);
+const sgn = (v, d = 4) => (v < 0 ? ' − ' : ' + ') + fs(Math.abs(v), d);
+
+function renderFit() {
+  const D = CUR, A = analyse(D), n = A.n, r = D.x.length > 60 ? 3 : 4.5;
+  $('dsNote').textContent = D.note;
+  $('fitH').textContent = `Line and parabola · ${D.name}`;
+  const F = plotFrame($('chFit'), 300, [Math.min(...D.x), Math.max(...D.x)], [Math.min(...D.y), Math.max(...D.y)], D.xName, D.yName);
+  D.x.forEach((x, i) => el('circle', { cx: F.X(x), cy: F.Y(D.y[i]), r, class: 'cI mk' }, F.g));
+  curvePath(F, x => A.L.a + A.L.b * x, 'ln c1'); curvePath(F, A.P.fit, 'ln c2');
+  const em = Math.max(...A.e.map(Math.abs), ...A.el.map(Math.abs)) || 1;
+  const G = plotFrame($('chRes'), 300, [Math.min(...D.x), Math.max(...D.x)], [-em, em], D.xName, 'residual');
+  el('line', { x1: G.X(G.xl), x2: G.X(G.xh), y1: G.Y(0), y2: G.Y(0), class: 'g-ref' }, G.g);
+  D.x.forEach((x, i) => { el('circle', { cx: G.X(x), cy: G.Y(A.el[i]), r: r - 0.5, class: 'c1 mk' }, G.g); el('circle', { cx: G.X(x), cy: G.Y(A.e[i]), r: r - 0.5, class: 'c2 mk' }, G.g); });
+  const S = A.sums, q = v => neg(fs(v, 6));
+  $('neq').innerHTML = `${q(S.n)}·a + ${q(S.x)}·b + ${q(S.x2)}·c = ${q(S.y)}<br>${q(S.x)}·a + ${q(S.x2)}·b + ${q(S.x3)}·c = ${q(S.xy)}<br>${q(S.x2)}·a + ${q(S.x3)}·b + ${q(S.x4)}·c = ${q(S.x2y)}<br><span class="hl">a = ${f4(A.P.a)}, b = ${f4(A.P.b)}, c = ${f4(A.P.c)}</span><br><span class="c">check: Σe = ${A.sumE === 0 ? '0' : sci(A.sumE, 1)}</span>`;
+  $('coefT').innerHTML = `<thead><tr><th></th><th class="num">Line</th><th class="num">Parabola</th></tr></thead><tbody>` + [
+    ['a', f4(A.L.a), f4(A.P.a)], ['b', f4(A.L.b), f4(A.P.b)], ['c', '—', f4(A.P.c)],
+    ['SSE', fs(A.SSEl, 5), fs(A.SSE, 5)], ['R²', A.R2l.toFixed(4), A.R2.toFixed(4)], ['adjusted R²', fx(A.adjL, 4), fx(A.adjP, 4)]
+  ].map(x => `<tr><td class="nw">${x[0]}</td><td class="num">${x[1]}</td><td class="num">${x[2]}</td></tr>`).join('') + '</tbody>';
+  $('r2Tiles').innerHTML = [
+    tile('<span class="nc">R²</span> line = <span class="nc">r(x, y)²</span>', A.R2l.toFixed(4), `r = ${fx(A.L.r, 4)}`),
+    tile('<span class="nc">R²</span> parabola', A.R2.toFixed(4), `SSR/SST = ${A.R2b.toFixed(4)}, 1 − SSE/SST = ${A.R2.toFixed(4)}`),
+    tile('<span class="nc">r(y, ŷ)²</span>', A.ryh2.toFixed(4), 'squared correlation of observed and fitted values'),
+    tile('<span class="nc">r² + (1 − r²)·r²<sub>y x²·x</sub></span>', A.ident.toFixed(4), `partial r² = ${A.pr2.toFixed(4)}`)
+  ].join('');
+  renderR2Table(); renderR2Findings(D, A);
+}
+
+function renderR2Table() {
+  const list = ['cars', 'sim', 'sym', 'a2'].map(dataset); if (OWN) list.push(OWN);
+  $('r2T').innerHTML = list.map(D => { const A = analyse(D), chk = A.SSR + A.SSE - A.SST;
+    return `<tr${D.id === CUR.id ? ' class="best"' : ''}><td class="nw">${D.name}</td><td class="num" data-l="n">${A.n}</td><td class="num" data-l="r(x, y)²">${A.R2l.toFixed(4)}</td><td class="num" data-l="R² line">${A.R2l.toFixed(4)}</td><td class="num" data-l="R² parabola">${A.R2.toFixed(4)}</td><td class="num" data-l="r(y, ŷ)²">${A.ryh2.toFixed(4)}</td><td class="num" data-l="adjusted R², line / parabola">${fx(A.adjL, 3)} / ${fx(A.adjP, 3)}</td><td class="num" data-l="ĉ">${f4(A.P.c)}</td><td class="num" data-l="partial r²">${A.pr2.toFixed(4)}</td><td class="num" data-l="SSR + SSE − SST">${Math.abs(chk) < 1e-300 ? '0' : neg(sci(chk, 1))}</td></tr>`; }).join('');
+}
+
+function renderR2Findings(D, A) {
+  const gain = A.R2 - A.R2l, out = [];
+  out.push(`For ${D.name} the line explains R² = ${A.R2l.toFixed(4)} of the variance and the parabola ${A.R2.toFixed(4)}, a gain of ${gain.toFixed(4)}. In both cases R² equals the squared correlation between y and the fitted values (${A.ryh2.toFixed(4)} for the parabola), but only for the line is it also r(x, y)² = ${A.R2l.toFixed(4)}.`);
+  if (D.id === 'cars') out.push(`For the cars the parabola d = ${f4(A.P.a)}${sgn(A.P.b)}v${sgn(A.P.c)}v² fits only slightly better than the line, and the adjusted R² goes from ${fx(A.adjL, 3)} to ${fx(A.adjP, 3)}. x and x² are strongly correlated here (r = ${A.rxx2.toFixed(3)} over speeds from 4 to 25 mph), so x² adds little that x does not already explain: the partial r² is ${A.pr2.toFixed(4)}. The coefficients a and b also change a lot from the line to the parabola for the same reason.`);
+  if (D.id === 'sym') out.push(`Here r(x, y) = ${fx(A.L.r, 3)}, so the line explains almost nothing (R² = ${A.R2l.toFixed(3)}), while the parabola explains R² = ${A.R2.toFixed(3)}. A correlation close to 0 does not mean that y does not depend on x, only that the dependence is not linear.`);
+  if (D.id === 'a2') out.push(`Anscombe II lies on a parabola, so R² jumps from ${A.R2l.toFixed(3)} for the line to ${A.R2.toFixed(6)} for the parabola. The line's residuals show the curve clearly, while the parabola's are close to 0.`);
+  if (D.id === 'sim') out.push(SIMP.c === 0 ? `With c = 0 the true relation is a straight line. The estimated ĉ = ${f4(A.P.c)} is not exactly 0, so R² of the parabola is still slightly larger than r² (by ${gain.toExponential(1)}). In a sample the two coincide only if ĉ is exactly 0.` : `With true curvature c = ${SIMP.c.toFixed(2)} the estimate is ĉ = ${f4(A.P.c)}. Move the slider to 0 to see the two values of R² come together.`);
+  if (D.id === 'own') out.push(`For your data ĉ = ${f4(A.P.c)} and the partial r² of y and x² given x is ${A.pr2.toFixed(4)}.`);
+  out.push(`The identity R²<sub>parabola</sub> = r² + (1 − r²)·r²<sub>y x²·x</sub> gives ${A.ident.toFixed(6)} against ${A.R2.toFixed(6)} computed directly, and SSR + SSE − SST is zero up to rounding for every dataset in the table, so the decomposition holds also for the parabola.`);
+  $('fR2').innerHTML = li(out);
+}
+
+let CURVE = null;
+function curveData() {
+  if (CURVE) return CURVE;
+  const cs = Array.from({ length: 21 }, (_, i) => i * 0.05), rp = [], rl = [];
+  for (const c of cs) { let a = 0, b = 0; for (let j = 0; j < 200; j++) { const d = simData(c), A = analyse(d); a += A.R2; b += A.R2l; } rp.push(a / 200); rl.push(b / 200); }
+  return (CURVE = { cs, rp, rl });
+}
+function renderCurve() {
+  const C = curveData(), { s, w, h } = svgBox($('chCurve'), 240), m = { l: 40, r: 12, t: 10, b: 30 };
+  const Y = linY(s, 0, 1, m, w, h, t => t.toFixed(2), 4), X = linX(s, 0, 1, m, w, h, 'true curvature c');
+  el('path', { d: pathD(C.cs.map((c, i) => [X(c), Y(C.rl[i])])), class: 'ln c1' }, s);
+  el('path', { d: pathD(C.cs.map((c, i) => [X(c), Y(C.rp[i])])), class: 'ln c2' }, s);
+  C.cs.forEach((c, i) => { marker(s, 'circle', X(c), Y(C.rl[i]), 'c1', 2.5); marker(s, 'circle', X(c), Y(C.rp[i]), 'c2', 2.5); });
+  crosshair(s, m, w, h, C.cs.map(X), (ev, i) => showTip(ev, `c = ${C.cs[i].toFixed(2)}`, [['c2', `R² parabola ${C.rp[i].toFixed(4)}`], ['c1', `R² line ${C.rl[i].toFixed(4)}`], `gap ${(C.rp[i] - C.rl[i]).toFixed(4)}`]));
+}
+
+function parseOwn(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => l.split(/\s*[,;\t ]\s*/));
+  let head = null; if (lines.length && lines[0].some(v => !Number.isFinite(parseFloat(v)))) head = lines.shift();
+  const pts = lines.map(l => [parseFloat(l[0]), parseFloat(l[1])]);
+  if (pts.some(p => !Number.isFinite(p[0]) || !Number.isFinite(p[1]))) return { err: 'Every line needs two numbers.' };
+  if (pts.length < 4) return { err: 'At least 4 pairs are needed.' };
+  if (new Set(pts.map(p => p[0])).size < 3) return { err: 'x must take at least three different values to fit a parabola.' };
+  if (new Set(pts.map(p => p[1])).size < 2) return { err: 'y must take at least two different values.' };
+  return { x: pts.map(p => p[0]), y: pts.map(p => p[1]), xName: head ? head[0] : 'x', yName: head ? head[1] || 'y' : 'y' };
+}
+function useOwn() {
+  const P = parseOwn($('ownIn').value);
+  if (P.err) { $('ownStatus').className = 'status bad'; $('ownStatus').textContent = P.err; return; }
+  $('ownStatus').className = 'status ok'; $('ownStatus').textContent = `${P.x.length} pairs read.`;
+  OWN = { id: 'own', name: 'your data', ...P, note: 'The pre-filled lines are a small made-up example (temperature and crop yield) to show the format. Replace them with any two numeric columns.' };
+  CUR = OWN; renderFit();
+}
+function load(id) {
+  $('curvBox').hidden = id !== 'sim'; $('ownBox').hidden = id !== 'own';
+  if (id === 'own') { if (!$('ownIn').value) $('ownIn').value = OWN_DEFAULT; useOwn(); return; }
+  CUR = dataset(id); renderFit();
+}
+
+const HO = { p: 3, x: null, y: null, R: null };
+const pn = (v, p) => Math.pow(v.reduce((s, a) => s + Math.abs(a) ** p, 0), 1 / p);
+const randVec = () => Array.from({ length: 6 }, () => +jStat.normal.sample(0, 1).toFixed(3));
+function holderRatio(x, y, p) { const q = p / (p - 1); return x.reduce((s, a, i) => s + Math.abs(a * y[i]), 0) / (pn(x, p) * pn(y, q)); }
+function renderHolder() {
+  const p = HO.p, q = p / (p - 1), x = HO.x, y = HO.y;
+  $('pOut').textContent = p.toFixed(1);
+  $('hH').innerHTML = `Two vectors in ℝ⁶ · p = ${p.toFixed(1)}, q = ${fs(q, 4)}`;
+  $('hT').innerHTML = `<thead><tr><th class="nc">i</th><th class="num nc">x<sub>i</sub></th><th class="num nc">y<sub>i</sub></th><th class="num nc">|x<sub>i</sub>y<sub>i</sub>|</th><th class="num nc">|x<sub>i</sub>|<sup>p</sup></th><th class="num nc">|y<sub>i</sub>|<sup>q</sup></th></tr></thead><tbody>` +
+    x.map((a, i) => `<tr><td>${i + 1}</td><td class="num">${fx(a, 3)}</td><td class="num">${fx(y[i], 3)}</td><td class="num">${Math.abs(a * y[i]).toFixed(4)}</td><td class="num">${(Math.abs(a) ** p).toFixed(4)}</td><td class="num">${(Math.abs(y[i]) ** q).toFixed(4)}</td></tr>`).join('') + '</tbody>';
+  const lhs = x.reduce((s, a, i) => s + Math.abs(a * y[i]), 0), rhs = pn(x, p) * pn(y, q), dot = x.reduce((s, a, i) => s + a * y[i], 0), cs = pn(x, 2) * pn(y, 2);
+  $('hTiles').innerHTML = [
+    tile('<span class="nc">Σ|xᵢyᵢ|</span>', lhs.toFixed(4), `|x · y| = ${Math.abs(dot).toFixed(4)}`),
+    tile('<span class="nc">‖x‖<sub>p</sub>‖y‖<sub>q</sub></span>', rhs.toFixed(4), `‖x‖<sub>p</sub> = ${pn(x, p).toFixed(4)}, ‖y‖<sub>q</sub> = ${pn(y, q).toFixed(4)}`),
+    tile('Hölder ratio', (lhs / rhs).toFixed(6), lhs / rhs > 1 - 1e-9 ? 'equality: |y<sub>i</sub>| ∝ |x<sub>i</sub>|<sup>p−1</sup>' : 'below 1, as the theorem says'),
+    tile('Cauchy–Schwarz', (Math.abs(dot) / cs).toFixed(6), `|x · y|/(‖x‖‖y‖) = |cos θ|, θ = ${(Math.acos(Math.min(1, Math.abs(dot) / cs)) * 180 / Math.PI).toFixed(1)}°`)
+  ].join('');
+  if (!HO.R || HO.R.p !== p) { const R = new Float64Array(5000); for (let j = 0; j < 5000; j++) R[j] = holderRatio(randVec(), randVec(), p); HO.R = { p, R }; }
+  const R = HO.R.R, nb = 42, lo = 0, hi = 1.05, bw = (hi - lo) / nb, cnt = new Float64Array(nb), edges = Array.from({ length: nb + 1 }, (_, i) => lo + bw * i);
+  let mx = 0; for (const v of R) { mx = Math.max(mx, v); const i = Math.floor((v - lo) / bw); if (i >= 0 && i < nb) cnt[i]++; }
+  HO.max = mx;
+  drawHist($('chHold'), { lo, hi, edges, vals: Array.from(cnt, c => c / R.length), cls: 'f-s4', h: 240, ml: 40, xlabel: 'ratio', yfmt: t => (t * 100).toFixed(0) + '%',
+    vlines: [{ x: 1, color: 'var(--ink)', dash: true }],
+    tipT: i => `ratio in [${edges[i].toFixed(3)}, ${edges[i + 1].toFixed(3)})`, tipL: i => [`${int(cnt[i])} pairs (${pct(cnt[i] / R.length)})`, `largest ratio of all 5,000: ${mx.toFixed(4)}`] });
+}
+
+function renderConc() {
+  const lam = PP.lam, r0 = PPR ? PPR[0] : null, Ac = analyse(dataset('cars')), As = analyse(dataset('sym'));
+  $('fConc').innerHTML = li([
+    `<b>Poisson process.</b> Simulating ${int(PP.M)} paths with rate λ = ${fs(lam, 2)} by adding exponential waits reproduces the theory: interarrival times Exp(λ) with mean ${r0 ? fs(r0.me, 4) : '—'} ≈ 1/λ, arrival times T<sub>k</sub> ~ Gamma(k, λ) with mean k/λ and variance k/λ², and N(T) ~ Poisson(λT). Both results follow from the definition, through {τ<sub>1</sub> &gt; t} = {N(t) = 0} and {T<sub>n</sub> ≤ t} = {N(t) ≥ n}.`,
+    `<b>Parabolic regression.</b> The least-squares parabola is found from three normal equations instead of two. The decomposition SST = SSR + SSE and R² = r(y, ŷ)² hold for any least-squares fit with an intercept, so R² keeps its meaning as the share of explained variance.`,
+    `<b><span class="nc">R²</span> and <span class="nc">r²</span>.</b> For the line R² = r(x, y)². For the parabola R² ≥ r(x, y)², with equality only when ĉ = 0. On the cars data the gain is small (${Ac.R2l.toFixed(3)} → ${Ac.R2.toFixed(3)}), on a symmetric parabola it is the whole story (${As.R2l.toFixed(3)} → ${As.R2.toFixed(3)}). Since R² cannot decrease when a term is added, the adjusted R² is the fairer comparison.`,
+    `<b>Cauchy–Schwarz</b> |x · y| ≤ ‖x‖‖y‖ follows from ‖x − ty‖² ≥ 0 for all t. Applied to the centred data vectors it gives r = cos θ ∈ [−1, 1], with |r| = 1 only for points on a line. <b>Hölder</b> Σ|x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub>‖y‖<sub>q</sub> follows from Young's inequality and reduces to Cauchy–Schwarz for p = q = 2. In 5,000 random pairs with p = ${HO.p.toFixed(1)} the largest ratio was ${HO.max ? HO.max.toFixed(4) : '—'}.`
+  ]);
+}
+
+function renderAllPP() { renderPP(); renderConc(); }
+$('lamIn').addEventListener('input', e => { PP.lam = +e.target.value; $('lamOut').textContent = PP.lam.toFixed(1); });
+$('lamIn').addEventListener('change', () => { simulate(); renderAllPP(); });
+$('horIn').addEventListener('change', e => { PP.T = +e.target.value; simulate(); renderAllPP(); });
+$('mIn').addEventListener('change', e => { PP.M = +e.target.value; simulate(); renderAllPP(); });
+$('kIn').addEventListener('input', e => { PP.k = +e.target.value; renderPP(); });
+$('ppNew').addEventListener('click', () => { simulate(); renderAllPP(); });
+$('dsSel').addEventListener('change', e => load(e.target.value));
+$('cIn').addEventListener('input', e => { SIMP.c = +e.target.value; $('cOut').textContent = SIMP.c.toFixed(2); SIMP.data = null; load('sim'); });
+$('simNew').addEventListener('click', () => { SIMP.data = null; load('sim'); });
+$('ownUse').addEventListener('click', useOwn);
+$('pIn').addEventListener('input', e => { HO.p = +e.target.value; renderHolder(); renderConc(); });
+$('hNew').addEventListener('click', () => { HO.x = randVec(); HO.y = randVec(); renderHolder(); });
+$('hEq').addEventListener('click', () => { const k = 0.5 + Math.random() * 2; HO.y = HO.x.map(a => +(k * Math.sign(a) * Math.abs(a) ** (HO.p - 1)).toFixed(6)); renderHolder(); });
+
+function currentDark() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+function syncTheme() { $('themeBtn').textContent = currentDark() ? 'Whiteprint' : 'Blueprint'; }
+$('themeBtn').addEventListener('click', () => { document.documentElement.dataset.theme = currentDark() ? 'light' : 'dark'; });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+syncTheme();
+let rw = 0, lastW = 0;
+new ResizeObserver(() => { const w = document.querySelector('.sheet').clientWidth; if (Math.abs(w - lastW) < 2) return; const first = !lastW; lastW = w; if (first) return; clearTimeout(rw); rw = setTimeout(() => { renderPP(); renderFit(); renderCurve(); renderHolder(); }, 200); }).observe(document.querySelector('.sheet'));
+
+simulate(); renderPP();
+load('cars');
+renderCurve();
+HO.x = randVec(); HO.y = randVec(); renderHolder();
+renderConc();
+document.body.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>
