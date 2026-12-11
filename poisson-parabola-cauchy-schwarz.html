@@ -272,9 +272,9 @@ table.ct td.tot{font-weight:700;border-left:1.5px solid var(--ink)}
 </style>
 <div class="sheet" id="top">
   <header class="hero">
-    <div class="label">Homework · Poisson process · Parabolic regression · Cauchy–Schwarz and Hölder</div>
+    <div class="label">Homework · Poisson process · Cauchy–Schwarz and Hölder · Parabolic regression</div>
     <h1>Waiting times, curves <span class="a">and one inequality</span></h1>
-    <p class="lede">Exercise 1 simulates a Poisson process with rate λ, compares the empirical distributions of the interarrival times and of the arrival times with the exponential and gamma laws, and proves both results. Exercise 2 fits a parabola instead of a straight line by least squares and looks at what R² measures in that case and when it equals the squared correlation r². Exercise 1.B proves the Cauchy–Schwarz inequality, which is what keeps r between −1 and 1, and its generalisation by Hölder. Everything is computed in the browser.</p>
+    <p class="lede">Exercise 1 simulates a Poisson process with rate λ, compares the empirical distributions of the interarrival times and of the arrival times with the exponential and gamma laws, and proves both results. Exercise 1.B proves the Cauchy–Schwarz inequality, which is what keeps r between −1 and 1, and its generalisation by Hölder. Exercise 2 then fits a parabola instead of a straight line by least squares and looks at what R² measures in that case and when it equals the squared correlation r². Everything is computed in the browser.</p>
     <div class="trio" aria-label="Overview">
       <div><span class="label">Interarrival times</span><span class="fx">τ ~ Exp(λ)</span><b>Memoryless waiting</b><span class="s">P(τ &gt; t) = e<sup>−λt</sup></span></div>
       <div><span class="label">k-th arrival</span><span class="fx">T<sub>k</sub> ~ Γ(k, λ)</span><b>Sum of k waits</b><span class="s">density λ<sup>k</sup>t<sup>k−1</sup>e<sup>−λt</sup>/(k − 1)!</span></div>
@@ -284,8 +284,8 @@ table.ct td.tot{font-weight:700;border-left:1.5px solid var(--ink)}
 
   <dl class="tb">
     <div><dt class="label">Exercise 1</dt><dd>Poisson process</dd></div>
-    <div><dt class="label">Exercise 2</dt><dd>parabolic regression, R²</dd></div>
     <div><dt class="label">Exercise 1.B</dt><dd>Cauchy–Schwarz, Hölder</dd></div>
+    <div><dt class="label">Exercise 2</dt><dd>parabolic regression, R²</dd></div>
     <div><dt class="label">Print</dt><dd><button class="themebtn" id="themeBtn" type="button">Blueprint</button></dd></div>
   </dl>
 
@@ -369,10 +369,64 @@ table.ct td.tot{font-weight:700;border-left:1.5px solid var(--ink)}
     </div>
   </section>
 
-  <div class="partbar"><b>Exercise 2 · Regression with a parabola</b><span>ŷ = a + bx + cx², and what R² measures</span></div>
+  <div class="partbar"><b>Exercise 1.B · Cauchy–Schwarz and Hölder</b><span>|x · y| ≤ ‖x‖ ‖y‖</span></div>
 
   <section class="block" aria-labelledby="h4x">
-    <div class="ph"><h2 id="h4x"><span class="tag">§4</span>The least-squares parabola</h2>
+    <div class="ph"><h2 id="h4x"><span class="tag">§4</span>The Cauchy–Schwarz inequality</h2>
+      <p class="q">For vectors x, y ∈ ℝⁿ with x · y = Σ x<sub>i</sub>y<sub>i</sub> and ‖x‖ = √(x · x).</p></div>
+    <div class="inner">
+      <div class="callout"><b>Theorem.</b> |x · y| ≤ ‖x‖ ‖y‖, with equality if and only if x and y are linearly dependent (one is a multiple of the other).</div>
+      <div class="cols two">
+        <div class="prose">
+          <h3>Proof with a quadratic</h3>
+          <p>If y = 0 both sides are 0. Otherwise, for every real t,</p>
+          <div class="math">0 ≤ ‖x − t y‖² = ‖x‖² − 2t (x · y) + t² ‖y‖²</div>
+          <p>A quadratic in t that is never negative has at most one real root, so its discriminant is not positive:</p>
+          <div class="math">4(x · y)² − 4‖x‖²‖y‖² ≤ 0 &nbsp;⇒&nbsp; <span class="hl">|x · y| ≤ ‖x‖ ‖y‖</span></div>
+          <p>Equality means the discriminant is 0, so there is a t with ‖x − ty‖ = 0, that is x = ty. Conversely, if x = ty both sides equal |t|‖y‖². ∎</p>
+          <p>Choosing t = (x · y)/‖y‖² (the minimum of the quadratic) gives the same result directly: ‖x‖² − (x · y)²/‖y‖² ≥ 0. Geometrically, x − ty is then the part of x orthogonal to y, and the inequality says that a projection is never longer than the vector.</p>
+        </div>
+        <div class="prose">
+          <h3>Second proof: Lagrange's identity</h3>
+          <div class="math">‖x‖²‖y‖² − (x · y)² = ½ Σ<sub>i</sub> Σ<sub>j</sub> (x<sub>i</sub>y<sub>j</sub> − x<sub>j</sub>y<sub>i</sub>)² ≥ 0</div>
+          <p>Expanding the right side gives ½(2Σx<sub>i</sub>²Σy<sub>j</sub>² − 2Σx<sub>i</sub>y<sub>i</sub>Σx<sub>j</sub>y<sub>j</sub>), which is the left side. It is 0 exactly when x<sub>i</sub>y<sub>j</sub> = x<sub>j</sub>y<sub>i</sub> for all pairs, i.e. when x and y are proportional.</p>
+          <h3>Normalisation of <span class="nc">r</span></h3>
+          <p>Take u<sub>i</sub> = x<sub>i</sub> − x̄ and v<sub>i</sub> = y<sub>i</sub> − ȳ. Then u · v = n s<sub>xy</sub>, ‖u‖ = √n s<sub>x</sub> and ‖v‖ = √n s<sub>y</sub>, so</p>
+          <div class="math">r = s<sub>xy</sub>/(s<sub>x</sub>s<sub>y</sub>) = (u · v)/(‖u‖‖v‖) = cos θ ∈ [−1, 1]</div>
+          <p>r is the cosine of the angle between the centred data vectors. |r| = 1 exactly when v = t·u, that is when all points lie on the line y − ȳ = t(x − x̄). For random variables the same argument gives |Cov(X, Y)| ≤ σ<sub>X</sub>σ<sub>Y</sub>. In Exercise 2 (§7) it is used again to see that R² = r(y, ŷ)² is at most 1.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h5x">
+    <div class="ph"><h2 id="h5x"><span class="tag">§5</span>Hölder's inequality</h2>
+      <p class="q">With ‖x‖<sub>p</sub> = (Σ|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup> and conjugate exponents 1/p + 1/q = 1, p, q &gt; 1.</p></div>
+    <div class="inner">
+      <div class="callout"><b>Theorem.</b> Σ |x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub> ‖y‖<sub>q</sub>. For p = q = 2 this is Cauchy–Schwarz.</div>
+      <ol class="steps">
+        <li><b>Young's inequality.</b> For a, b ≥ 0: <span class="f">ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q</span>. If a or b is 0 this is clear. Otherwise ln is concave and 1/p + 1/q = 1, so ln(a<sup>p</sup>/p + b<sup>q</sup>/q) ≥ (1/p)ln a<sup>p</sup> + (1/q)ln b<sup>q</sup> = ln(ab). Equality holds when a<sup>p</sup> = b<sup>q</sup>.</li>
+        <li><b>Normalise.</b> If ‖x‖<sub>p</sub> or ‖y‖<sub>q</sub> is 0 there is nothing to prove. Otherwise apply Young to a = |x<sub>i</sub>|/‖x‖<sub>p</sub>, b = |y<sub>i</sub>|/‖y‖<sub>q</sub> and add over i:
+          <div class="math" style="margin-top:8px">Σ |x<sub>i</sub>y<sub>i</sub>| / (‖x‖<sub>p</sub>‖y‖<sub>q</sub>) ≤ (1/p)·Σ|x<sub>i</sub>|<sup>p</sup>/‖x‖<sub>p</sub><sup>p</sup> + (1/q)·Σ|y<sub>i</sub>|<sup>q</sup>/‖y‖<sub>q</sub><sup>q</sup> = 1/p + 1/q = 1</div></li>
+        <li><b>Equality.</b> Equality needs equality in every Young step: |x<sub>i</sub>|<sup>p</sup>/‖x‖<sub>p</sub><sup>p</sup> = |y<sub>i</sub>|<sup>q</sup>/‖y‖<sub>q</sub><sup>q</sup> for all i, i.e. |y<sub>i</sub>| proportional to |x<sub>i</sub>|<sup>p−1</sup>. For p = 2 this is again proportionality. Since |Σx<sub>i</sub>y<sub>i</sub>| ≤ Σ|x<sub>i</sub>y<sub>i</sub>|, Hölder also bounds |x · y|. ∎</li>
+        <li><b>In probability.</b> The same proof with expectations gives E|XY| ≤ (E|X|<sup>p</sup>)<sup>1/p</sup>(E|Y|<sup>q</sup>)<sup>1/q</sup>. It is used, for instance, to show that a finite p-th moment implies finite lower moments, and that E|XY| &lt; ∞ when X and Y have finite variances (the Fubini step in the proof that independence implies zero correlation).</li>
+      </ol>
+      <div class="controls">
+        <div class="field"><label class="label" for="pIn">Exponent <span class="nc">p</span></label><div class="krow"><input type="range" id="pIn" min="1.1" max="6" step="0.1" value="3" style="width:180px"><output id="pOut">3.0</output></div></div>
+        <button class="btn" id="hNew" type="button">New vectors</button>
+        <button class="btn" id="hEq" type="button">Make it an equality</button>
+      </div>
+      <div class="cols two">
+        <div class="chart"><h3 id="hH">Two vectors in ℝ⁶</h3><div class="tablewrap"><table id="hT"></table></div><div class="stats" id="hTiles" style="margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
+        <div class="chart"><h3 id="hhH">Ratio Σ|x<sub>i</sub>y<sub>i</sub>| / (‖x‖<sub>p</sub>‖y‖<sub>q</sub>) for 5,000 random pairs</h3><p class="sub">Normal random vectors in ℝ⁶. The ratio never goes above 1 (dashed).</p><div class="svgw" id="chHold"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="partbar"><b>Exercise 2 · Regression with a parabola</b><span>ŷ = a + bx + cx², and what R² measures</span></div>
+
+  <section class="block" aria-labelledby="h6x">
+    <div class="ph"><h2 id="h6x"><span class="tag">§6</span>The least-squares parabola</h2>
       <p class="q">We minimise S(a, b, c) = Σ (y<sub>i</sub> − a − bx<sub>i</sub> − cx<sub>i</sub>²)², exactly as for the line but with one more coefficient.</p></div>
     <div class="inner">
       <ol class="steps">
@@ -420,8 +474,8 @@ table.ct td.tot{font-weight:700;border-left:1.5px solid var(--ink)}
     </div>
   </section>
 
-  <section class="block" aria-labelledby="h5x">
-    <div class="ph"><h2 id="h5x"><span class="tag">§5</span>The coefficient of determination</h2>
+  <section class="block" aria-labelledby="h7x">
+    <div class="ph"><h2 id="h7x"><span class="tag">§7</span>The coefficient of determination</h2>
       <p class="q">How much of the variation of y the fitted curve explains, and how this relates to r.</p></div>
     <div class="inner">
       <div class="cols two">
@@ -433,7 +487,7 @@ table.ct td.tot{font-weight:700;border-left:1.5px solid var(--ink)}
           <h3><span class="nc">R²</span> is always a squared correlation</h3>
           <p>Since Σe<sub>i</sub> = 0, the mean of ŷ is ȳ, and since e is orthogonal to ŷ, Cov(y, ŷ) = Cov(ŷ + e, ŷ) = Var(ŷ). Hence</p>
           <div class="math">r(y, ŷ)² = Var(ŷ)² / (Var(y)·Var(ŷ)) = Var(ŷ)/Var(y) = SSR/SST = <span class="hl">R²</span></div>
-          <p>This holds for any least-squares fit with an intercept. R² is the squared correlation between the observed and the fitted values.</p>
+          <p>This holds for any least-squares fit with an intercept. R² is the squared correlation between the observed and the fitted values, and by Cauchy–Schwarz (§4) it lies between 0 and 1.</p>
         </div>
         <div class="prose">
           <h3>Linear case versus parabola</h3>
@@ -452,60 +506,6 @@ table.ct td.tot{font-weight:700;border-left:1.5px solid var(--ink)}
       <div class="chart"><h3>R² of the parabola and r(x, y)² as the true curvature changes</h3><p class="sub">Simulated data y = 1 + x + c·x² + noise, x from 0 to 5, n = 50, averaged over 200 samples for each c. Even at c = 0 the parabola is slightly ahead, because ĉ is never exactly 0 in a sample. The gap grows with c, but slowly here: on [0, 5] x and x² have correlation about 0.97, so the line already follows much of the curve.</p><div class="svgw" id="chCurve"></div>
         <div class="legend"><span class="c2"><i class="sw line"></i>R² parabola</span><span class="c1"><i class="sw line"></i>R² line = r(x, y)²</span></div></div>
       <ul class="findings" id="fR2"></ul>
-    </div>
-  </section>
-
-  <div class="partbar"><b>Exercise 1.B · Cauchy–Schwarz and Hölder</b><span>|x · y| ≤ ‖x‖ ‖y‖</span></div>
-
-  <section class="block" aria-labelledby="h6x">
-    <div class="ph"><h2 id="h6x"><span class="tag">§6</span>The Cauchy–Schwarz inequality</h2>
-      <p class="q">For vectors x, y ∈ ℝⁿ with x · y = Σ x<sub>i</sub>y<sub>i</sub> and ‖x‖ = √(x · x).</p></div>
-    <div class="inner">
-      <div class="callout"><b>Theorem.</b> |x · y| ≤ ‖x‖ ‖y‖, with equality if and only if x and y are linearly dependent (one is a multiple of the other).</div>
-      <div class="cols two">
-        <div class="prose">
-          <h3>Proof with a quadratic</h3>
-          <p>If y = 0 both sides are 0. Otherwise, for every real t,</p>
-          <div class="math">0 ≤ ‖x − t y‖² = ‖x‖² − 2t (x · y) + t² ‖y‖²</div>
-          <p>A quadratic in t that is never negative has at most one real root, so its discriminant is not positive:</p>
-          <div class="math">4(x · y)² − 4‖x‖²‖y‖² ≤ 0 &nbsp;⇒&nbsp; <span class="hl">|x · y| ≤ ‖x‖ ‖y‖</span></div>
-          <p>Equality means the discriminant is 0, so there is a t with ‖x − ty‖ = 0, that is x = ty. Conversely, if x = ty both sides equal |t|‖y‖². ∎</p>
-          <p>Choosing t = (x · y)/‖y‖² (the minimum of the quadratic) gives the same result directly: ‖x‖² − (x · y)²/‖y‖² ≥ 0. Geometrically, x − ty is then the part of x orthogonal to y, and the inequality says that a projection is never longer than the vector.</p>
-        </div>
-        <div class="prose">
-          <h3>Second proof: Lagrange's identity</h3>
-          <div class="math">‖x‖²‖y‖² − (x · y)² = ½ Σ<sub>i</sub> Σ<sub>j</sub> (x<sub>i</sub>y<sub>j</sub> − x<sub>j</sub>y<sub>i</sub>)² ≥ 0</div>
-          <p>Expanding the right side gives ½(2Σx<sub>i</sub>²Σy<sub>j</sub>² − 2Σx<sub>i</sub>y<sub>i</sub>Σx<sub>j</sub>y<sub>j</sub>), which is the left side. It is 0 exactly when x<sub>i</sub>y<sub>j</sub> = x<sub>j</sub>y<sub>i</sub> for all pairs, i.e. when x and y are proportional.</p>
-          <h3>Normalisation of <span class="nc">r</span></h3>
-          <p>Take u<sub>i</sub> = x<sub>i</sub> − x̄ and v<sub>i</sub> = y<sub>i</sub> − ȳ. Then u · v = n s<sub>xy</sub>, ‖u‖ = √n s<sub>x</sub> and ‖v‖ = √n s<sub>y</sub>, so</p>
-          <div class="math">r = s<sub>xy</sub>/(s<sub>x</sub>s<sub>y</sub>) = (u · v)/(‖u‖‖v‖) = cos θ ∈ [−1, 1]</div>
-          <p>r is the cosine of the angle between the centred data vectors. |r| = 1 exactly when v = t·u, that is when all points lie on the line y − ȳ = t(x − x̄). The same inequality was used in §5 to show R² = r(y, ŷ)² ≤ 1, and for random variables it gives |Cov(X, Y)| ≤ σ<sub>X</sub>σ<sub>Y</sub>.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" aria-labelledby="h7x">
-    <div class="ph"><h2 id="h7x"><span class="tag">§7</span>Hölder's inequality</h2>
-      <p class="q">With ‖x‖<sub>p</sub> = (Σ|x<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup> and conjugate exponents 1/p + 1/q = 1, p, q &gt; 1.</p></div>
-    <div class="inner">
-      <div class="callout"><b>Theorem.</b> Σ |x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub> ‖y‖<sub>q</sub>. For p = q = 2 this is Cauchy–Schwarz.</div>
-      <ol class="steps">
-        <li><b>Young's inequality.</b> For a, b ≥ 0: <span class="f">ab ≤ a<sup>p</sup>/p + b<sup>q</sup>/q</span>. If a or b is 0 this is clear. Otherwise ln is concave and 1/p + 1/q = 1, so ln(a<sup>p</sup>/p + b<sup>q</sup>/q) ≥ (1/p)ln a<sup>p</sup> + (1/q)ln b<sup>q</sup> = ln(ab). Equality holds when a<sup>p</sup> = b<sup>q</sup>.</li>
-        <li><b>Normalise.</b> If ‖x‖<sub>p</sub> or ‖y‖<sub>q</sub> is 0 there is nothing to prove. Otherwise apply Young to a = |x<sub>i</sub>|/‖x‖<sub>p</sub>, b = |y<sub>i</sub>|/‖y‖<sub>q</sub> and add over i:
-          <div class="math" style="margin-top:8px">Σ |x<sub>i</sub>y<sub>i</sub>| / (‖x‖<sub>p</sub>‖y‖<sub>q</sub>) ≤ (1/p)·Σ|x<sub>i</sub>|<sup>p</sup>/‖x‖<sub>p</sub><sup>p</sup> + (1/q)·Σ|y<sub>i</sub>|<sup>q</sup>/‖y‖<sub>q</sub><sup>q</sup> = 1/p + 1/q = 1</div></li>
-        <li><b>Equality.</b> Equality needs equality in every Young step: |x<sub>i</sub>|<sup>p</sup>/‖x‖<sub>p</sub><sup>p</sup> = |y<sub>i</sub>|<sup>q</sup>/‖y‖<sub>q</sub><sup>q</sup> for all i, i.e. |y<sub>i</sub>| proportional to |x<sub>i</sub>|<sup>p−1</sup>. For p = 2 this is again proportionality. Since |Σx<sub>i</sub>y<sub>i</sub>| ≤ Σ|x<sub>i</sub>y<sub>i</sub>|, Hölder also bounds |x · y|. ∎</li>
-        <li><b>In probability.</b> The same proof with expectations gives E|XY| ≤ (E|X|<sup>p</sup>)<sup>1/p</sup>(E|Y|<sup>q</sup>)<sup>1/q</sup>. It is used, for instance, to show that a finite p-th moment implies finite lower moments, and that E|XY| &lt; ∞ when X and Y have finite variances (the Fubini step in the proof that independence implies zero correlation).</li>
-      </ol>
-      <div class="controls">
-        <div class="field"><label class="label" for="pIn">Exponent <span class="nc">p</span></label><div class="krow"><input type="range" id="pIn" min="1.1" max="6" step="0.1" value="3" style="width:180px"><output id="pOut">3.0</output></div></div>
-        <button class="btn" id="hNew" type="button">New vectors</button>
-        <button class="btn" id="hEq" type="button">Make it an equality</button>
-      </div>
-      <div class="cols two">
-        <div class="chart"><h3 id="hH">Two vectors in ℝ⁶</h3><div class="tablewrap"><table id="hT"></table></div><div class="stats" id="hTiles" style="margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))"></div></div>
-        <div class="chart"><h3 id="hhH">Ratio Σ|x<sub>i</sub>y<sub>i</sub>| / (‖x‖<sub>p</sub>‖y‖<sub>q</sub>) for 5,000 random pairs</h3><p class="sub">Normal random vectors in ℝ⁶. The ratio never goes above 1 (dashed).</p><div class="svgw" id="chHold"></div></div>
-      </div>
     </div>
   </section>
 
@@ -931,9 +931,9 @@ function renderConc() {
   const lam = PP.lam, r0 = PPR ? PPR[0] : null, Ac = analyse(dataset('cars')), As = analyse(dataset('sym'));
   $('fConc').innerHTML = li([
     `<b>Poisson process.</b> Simulating ${int(PP.M)} paths with rate λ = ${fs(lam, 2)} by adding exponential waits reproduces the theory: interarrival times Exp(λ) with mean ${r0 ? fs(r0.me, 4) : '—'} ≈ 1/λ, arrival times T<sub>k</sub> ~ Gamma(k, λ) with mean k/λ and variance k/λ², and N(T) ~ Poisson(λT). Both results follow from the definition, through {τ<sub>1</sub> &gt; t} = {N(t) = 0} and {T<sub>n</sub> ≤ t} = {N(t) ≥ n}.`,
+    `<b>Cauchy–Schwarz</b> |x · y| ≤ ‖x‖‖y‖ follows from ‖x − ty‖² ≥ 0 for all t. Applied to the centred data vectors it gives r = cos θ ∈ [−1, 1], with |r| = 1 only for points on a line. <b>Hölder</b> Σ|x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub>‖y‖<sub>q</sub> follows from Young's inequality and reduces to Cauchy–Schwarz for p = q = 2. In 5,000 random pairs with p = ${HO.p.toFixed(1)} the largest ratio was ${HO.max ? HO.max.toFixed(4) : '—'}.`,
     `<b>Parabolic regression.</b> The least-squares parabola is found from three normal equations instead of two. The decomposition SST = SSR + SSE and R² = r(y, ŷ)² hold for any least-squares fit with an intercept, so R² keeps its meaning as the share of explained variance.`,
-    `<b><span class="nc">R²</span> and <span class="nc">r²</span>.</b> For the line R² = r(x, y)². For the parabola R² ≥ r(x, y)², with equality only when ĉ = 0. On the cars data the gain is small (${Ac.R2l.toFixed(3)} → ${Ac.R2.toFixed(3)}), on a symmetric parabola it is the whole story (${As.R2l.toFixed(3)} → ${As.R2.toFixed(3)}). Since R² cannot decrease when a term is added, the adjusted R² is the fairer comparison.`,
-    `<b>Cauchy–Schwarz</b> |x · y| ≤ ‖x‖‖y‖ follows from ‖x − ty‖² ≥ 0 for all t. Applied to the centred data vectors it gives r = cos θ ∈ [−1, 1], with |r| = 1 only for points on a line. <b>Hölder</b> Σ|x<sub>i</sub>y<sub>i</sub>| ≤ ‖x‖<sub>p</sub>‖y‖<sub>q</sub> follows from Young's inequality and reduces to Cauchy–Schwarz for p = q = 2. In 5,000 random pairs with p = ${HO.p.toFixed(1)} the largest ratio was ${HO.max ? HO.max.toFixed(4) : '—'}.`
+    `<b><span class="nc">R²</span> and <span class="nc">r²</span>.</b> For the line R² = r(x, y)². For the parabola R² ≥ r(x, y)², with equality only when ĉ = 0. On the cars data the gain is small (${Ac.R2l.toFixed(3)} → ${Ac.R2.toFixed(3)}), on a symmetric parabola it is the whole story (${As.R2l.toFixed(3)} → ${As.R2.toFixed(3)}). Since R² cannot decrease when a term is added, the adjusted R² is the fairer comparison.`
   ]);
 }
 
