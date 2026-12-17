@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusions, Limits, Tail Bounds</title>
+<meta name="description" content="Simulation of geometric Brownian motion and the Ornstein–Uhlenbeck process, the Poisson distribution as the limit of the multinomial distribution, and proofs of the Markov and Chebyshev inequalities.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;400;500;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/jstat@1.9.6/dist/jstat.min.js"></script>
+</head>
+<body>
+<style>
+:root{
+  --paper:#eef2fa; --sheet:#fafcff; --ink:#0f2657; --ink-2:#3a4f82; --ink-3:#66789f;
+  --rule:#0f2657; --hair:rgba(15,38,87,.16); --grid-a:rgba(15,38,87,.045); --grid-b:rgba(15,38,87,.09);
+  --hot:#d2381c; --amber:#f0b000; --wash:rgba(240,176,0,.18); --band:rgba(15,38,87,.08); --on-ink:#fafcff; --ok:#1d7a4a;
+  --ec:#2450e0; --sha:#d47500; --s1:#2450e0; --s2:#e05a1c; --s3:#14946a; --s4:#b8329b; --path:rgba(15,38,87,.30);
+  --f-display:"Archivo","Archivo Narrow","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"Martian Mono","JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0d2856; --sheet:#112f66; --ink:#e8efff; --ink-2:#b2c2e6; --ink-3:#8296c4;
+    --rule:#dfe8ff; --hair:rgba(223,232,255,.18); --grid-a:rgba(200,220,255,.05); --grid-b:rgba(200,220,255,.10);
+    --hot:#ff7657; --amber:#ffc83a; --wash:rgba(255,200,58,.16); --band:rgba(223,232,255,.10); --on-ink:#0d2856; --ok:#5fd39a;
+    --ec:#2b9bc6; --sha:#d07a10; --s1:#4f8cf0; --s2:#e0672e; --s3:#21a777; --s4:#c45ab3; --path:rgba(223,232,255,.30);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0d2856; --sheet:#112f66; --ink:#e8efff; --ink-2:#b2c2e6; --ink-3:#8296c4;
+  --rule:#dfe8ff; --hair:rgba(223,232,255,.18); --grid-a:rgba(200,220,255,.05); --grid-b:rgba(200,220,255,.10);
+  --hot:#ff7657; --amber:#ffc83a; --wash:rgba(255,200,58,.16); --band:rgba(223,232,255,.10); --on-ink:#0d2856; --ok:#5fd39a;
+  --ec:#2b9bc6; --sha:#d07a10; --s1:#4f8cf0; --s2:#e0672e; --s3:#21a777; --s4:#c45ab3; --path:rgba(223,232,255,.30);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0; color:var(--ink); background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-b) 1px,transparent 1px),linear-gradient(90deg,var(--grid-b) 1px,transparent 1px),
+    linear-gradient(var(--grid-a) 1px,transparent 1px),linear-gradient(90deg,var(--grid-a) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px;
+  font-family:var(--f-body); font-size:16px; line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:28px 56px;
+}
+a{color:inherit;text-underline-offset:3px}
+code{font-family:var(--f-mono);font-size:.88em}
+sub,sup{line-height:0}
+.sheet{max-width:1240px;margin:0 auto;border:2px solid var(--rule);outline:1px solid var(--rule);outline-offset:4px}
+.label{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+.nc{text-transform:none}
+.mono{font-family:var(--f-mono)}
+.f{font-family:var(--f-mono);font-size:.9em;white-space:nowrap}
+@media (max-width:620px){.f{white-space:normal}}
+.inner > *{min-width:0}
+.cols > *,.prose > *,.prose li{min-width:0}
+
+.hero{padding:28px 28px 24px;display:grid;gap:16px;border-bottom:2px solid var(--rule)}
+.hero h1{margin:0;font-family:var(--f-display);font-stretch:70%;font-weight:850;text-transform:uppercase;
+  font-size:clamp(36px,6.6vw,84px);line-height:.92;letter-spacing:-.005em;text-wrap:balance}
+.hero h1 .a{color:var(--hot)}
+.hero .lede{margin:0;max-width:70ch;color:var(--ink-2);font-size:17px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--ink);max-width:1060px}
+@media (max-width:760px){.trio{grid-template-columns:minmax(0,1fr)}}
+.trio > div{padding:12px 14px;display:grid;gap:4px;align-content:start;min-width:0;background:var(--sheet)}
+.trio > div + div{border-left:1.5px solid var(--ink)}
+@media (max-width:760px){.trio > div + div{border-left:0;border-top:1.5px solid var(--ink)}}
+.trio .fx{font-family:var(--f-display);font-stretch:70%;font-weight:800;font-size:clamp(28px,4vw,42px);line-height:1}
+.trio .fx .d{color:var(--hot)}
+.trio b{font-family:var(--f-display);font-stretch:85%;font-weight:800;text-transform:uppercase;font-size:16px}
+.trio .s{font-size:14px;color:var(--ink-2)}
+.trio .spark{width:100%;height:46px;display:block}
+
+.tb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-bottom:2px solid var(--rule);margin:0;background:var(--sheet)}
+.tb div{padding:10px 14px 12px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);min-width:0}
+.tb dt{margin:0 0 4px}
+.tb dd{margin:0;font-family:var(--f-mono);font-size:14px;font-weight:500;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.themebtn{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:13px;font-weight:500;border-bottom:1.5px solid currentColor}
+.themebtn:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+.block{border-bottom:2px solid var(--rule);background:var(--sheet);min-width:0}
+.block:last-child{border-bottom:0}
+.ph{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--hair)}
+.ph h2{margin:0;font-family:var(--f-display);font-stretch:80%;font-weight:800;text-transform:uppercase;font-size:22px;letter-spacing:.01em}
+.ph h2 .tag{font-family:var(--f-mono);font-stretch:100%;font-weight:500;font-size:11px;letter-spacing:.1em;color:var(--ink-3);margin-right:10px;vertical-align:3px}
+.ph .q{font-size:15px;color:var(--ink-2);margin:0;flex-basis:100%}
+.inner{padding:18px;display:grid;gap:18px;min-width:0}
+.prose{max-width:78ch;display:grid;gap:12px}
+.prose p{margin:0}
+.prose h3,.h3{margin:6px 0 0;font-family:var(--f-display);font-stretch:85%;font-weight:800;text-transform:uppercase;font-size:18px}
+.prose ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.callout{border:2px solid var(--ink);padding:12px 16px;background:var(--wash);max-width:88ch}
+.callout b{font-family:var(--f-display);font-stretch:85%;text-transform:uppercase;font-size:15px;letter-spacing:.02em}
+
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end}
+.field{display:grid;gap:6px;min-width:0}
+input[type=number],select{font-family:var(--f-mono);font-size:14px;padding:8px 10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;min-width:0;max-width:100%}
+input[type=range]{accent-color:var(--hot)}
+input:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.btn{font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;border:1.5px solid var(--ink);background:var(--sheet);color:var(--ink);cursor:pointer;border-radius:0;line-height:1}
+.btn:hover{background:var(--wash)}
+.btn.primary{background:var(--ink);color:var(--on-ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.status{font-family:var(--f-mono);font-size:12px;margin:0;color:var(--ink-2)}
+.status.ok{color:var(--ok)} .status.bad{color:var(--hot)}
+.krow{display:flex;gap:10px;align-items:center}
+.krow output{font-family:var(--f-mono);font-size:14px;font-weight:700;min-width:54px;font-variant-numeric:tabular-nums}
+.seg{display:flex;flex-wrap:wrap}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;font-family:var(--f-mono);font-size:12px;padding:9px 14px;border:1.5px solid var(--ink);margin-left:-1.5px;cursor:pointer}
+.seg label:first-child span{margin-left:0}
+.seg input:checked + span{background:var(--ink);color:var(--on-ink)}
+.seg input:focus-visible + span{outline:2px solid var(--amber);outline-offset:2px}
+.progress{height:8px;border:1px solid var(--ink);background:var(--paper);position:relative;width:min(320px,100%)}
+.progress span{position:absolute;left:0;top:0;bottom:0;background:var(--hot);width:0}
+
+.pipe{display:grid;gap:0;border:1.5px solid var(--ink)}
+.stn{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);border-bottom:1.5px solid var(--ink)}
+.stn:last-child{border-bottom:0}
+.stn .l{padding:12px 14px;border-right:1px solid var(--hair);display:grid;gap:6px;align-content:start;background:var(--paper)}
+.stn .n{font-family:var(--f-mono);font-size:11px;color:var(--ink-3)}
+.stn .t{font-family:var(--f-display);font-stretch:85%;font-weight:800;text-transform:uppercase;font-size:18px;line-height:1.1}
+.stn .who{font-family:var(--f-mono);font-size:11px;color:var(--ink-2)}
+.stn .r{padding:12px 14px;display:grid;gap:10px;min-width:0}
+@media (max-width:760px){.stn{grid-template-columns:minmax(0,1fr)}.stn .l{border-right:0;border-bottom:1px solid var(--hair)}}
+.note{font-size:14px;color:var(--ink-2);margin:0;max-width:88ch}
+.big{font-family:var(--f-display);font-stretch:70%;font-weight:700;font-size:clamp(22px,3.4vw,34px);line-height:1.05;overflow-wrap:anywhere}
+.key{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:0}
+.key.kb{background:var(--ec)} .key.kr{background:var(--sha)}
+
+.tablewrap{overflow-x:auto;min-width:0}
+table{border-collapse:collapse;width:100%;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--ink);vertical-align:bottom}
+th.nc{text-transform:none;letter-spacing:.04em;font-size:11px}
+td{padding:7px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+td.num,th.num{text-align:right}
+td.wrap{white-space:normal;font-family:var(--f-body);font-size:14px;color:var(--ink-2);min-width:180px}
+td.nw{white-space:nowrap}
+tr.th td{color:var(--ink-3)}
+tr.best td{background:var(--wash);font-weight:700}
+td.win{color:var(--hot);font-weight:700}
+.ktable td:first-child{font-weight:700;white-space:nowrap}
+.ktable td{min-width:110px}
+
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 22px}
+.cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.cols.two{grid-template-columns:minmax(0,1fr)}.cols.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.cols.four{grid-template-columns:minmax(0,1fr)}}
+.chart{min-width:0;display:grid;gap:6px;align-content:start}
+.chart h3{margin:0;font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.03em}
+.chart .sub{font-size:13.5px;color:var(--ink-2);margin:0}
+.chart .cap{font-family:var(--f-mono);font-size:11px;color:var(--ink-2);margin:0;font-variant-numeric:tabular-nums}
+.svgw{width:100%;min-width:0}
+.svgw svg{display:block;touch-action:pan-y}
+.grid-row{display:grid;gap:8px}
+.rowhead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-top:1.5px solid var(--ink);padding-top:8px}
+.rowhead b{font-family:var(--f-display);font-stretch:85%;font-weight:800;text-transform:uppercase;font-size:17px}
+.rowhead span{font-size:13.5px;color:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--f-mono);font-size:11px;color:var(--ink-2);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;display:inline-block}
+.sw.tick{width:14px;height:0;border-top:2px solid var(--ink)}
+.sw.line{width:18px;height:0;border-top:2px solid currentColor}
+.sw.thin{width:18px;height:0;border-top:1px solid currentColor}
+.sw.dash{width:18px;height:0;border-top:2px dashed currentColor}
+.sw.band{width:16px;height:10px;background:var(--band);border:1px solid var(--hair)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;border:1.5px solid var(--ink)}
+.stat{padding:10px 12px;border:.75px solid var(--ink);display:grid;gap:2px;min-width:0;align-content:start}
+.stat .v{font-family:var(--f-display);font-stretch:75%;font-weight:800;font-size:28px;line-height:1.05;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stat .s{font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+.findings{margin:0;padding:0;list-style:none;display:grid;gap:8px;max-width:90ch}
+.findings li{padding-left:22px;position:relative}
+.findings li::before{content:"→";position:absolute;left:0;color:var(--hot);font-weight:700}
+.findings b{font-family:var(--f-mono);font-size:.9em}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px;max-width:88ch}
+.steps li{counter-increment:s;padding-left:40px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;display:grid;place-items:center;border:1.5px solid var(--ink);font-family:var(--f-mono);font-size:12px;font-weight:700}
+.steps b{font-family:var(--f-display);font-stretch:85%;font-weight:800;text-transform:uppercase;font-size:15px}
+details.more summary{cursor:pointer;font-family:var(--f-mono);font-size:12px;color:var(--ink-2);list-style:none}
+details.more summary::before{content:"+ ";color:var(--hot);font-weight:700}
+details.more[open] summary::before{content:"− "}
+details.more > div{margin-top:10px;display:grid;gap:10px}
+
+.foot{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;padding:16px 18px;font-family:var(--f-mono);font-size:12px;color:var(--ink-2);background:var(--sheet)}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 18px}
+.foot nav a{font-family:var(--f-display);font-stretch:80%;font-weight:800;font-size:18px;text-transform:uppercase;text-decoration:none;border-bottom:3px solid var(--hot);color:var(--ink)}
+
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--sheet);border:1.5px solid var(--ink);padding:7px 9px;font-family:var(--f-mono);font-size:11.5px;line-height:1.5;color:var(--ink-2);max-width:300px}
+#tip strong{display:block;color:var(--ink);font-size:13px}
+#tip .k{display:inline-block;width:12px;height:0;border-top:2px solid;margin-right:6px;vertical-align:3px}
+.g-hair{stroke:var(--hair);stroke-width:1}
+.g-axis{stroke:var(--ink-3);stroke-width:1}
+.g-t{fill:var(--ink-3);font-family:var(--f-mono);font-size:10px}
+.g-tl{fill:var(--ink-2);font-family:var(--f-mono);font-size:10.5px}
+.g-ref{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 4;fill:none}
+.g-cross{stroke:var(--ink-2);stroke-width:1}
+.g-band{fill:var(--band);stroke:none}
+.g-path{fill:none;stroke:var(--path);stroke-width:1}
+.g-best{fill:none;stroke:var(--hot);stroke-width:2}
+.g-mean{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 4}
+.g-curve{fill:none;stroke:var(--ink);stroke-width:1.5}
+.f-ec{fill:var(--ec)} .f-sha{fill:var(--sha)} .f-hot{fill:var(--hot)}
+.b-exp{stroke:var(--ink);stroke-width:2}
+.b-hit{fill:transparent}
+.b-hit:hover{fill:var(--wash)}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ln.thin{stroke-width:1.25}
+.ln.dash{stroke-dasharray:6 5}
+.ln.dot{stroke-dasharray:2 4}
+.cE{stroke:var(--ec);fill:var(--ec);color:var(--ec)} .cS{stroke:var(--sha);fill:var(--sha);color:var(--sha)} .cI{stroke:var(--ink);fill:var(--ink);color:var(--ink)}
+.ln.cE,.ln.cS,.ln.cI{fill:none}
+.mk{stroke:var(--sheet);stroke-width:2}
+.mk.hollow{fill:var(--sheet);stroke-width:2}
+.mk.hollow.cE{stroke:var(--ec)} .mk.hollow.cS{stroke:var(--sha)}
+.partbar{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;background:var(--ink);color:var(--on-ink);padding:10px 18px;border-bottom:2px solid var(--rule)}
+.partbar b{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.partbar span{font-size:15px;opacity:.85}
+.math{font-family:var(--f-mono);font-size:14px;line-height:1.9;background:var(--paper);border:1.5px solid var(--ink);padding:10px 14px;overflow-x:auto;white-space:nowrap;max-width:88ch}
+.math .c{color:var(--ink-3)}
+.math .hl{color:var(--hot);font-weight:700}
+.code{font-family:var(--f-mono);font-size:13px;line-height:1.7;background:var(--paper);border:1.5px solid var(--ink);padding:12px 14px;overflow-x:auto;margin:0;max-width:88ch;white-space:pre}
+.code .core{background:var(--wash);display:inline-block;width:100%}
+.code .kw{color:var(--ec);font-weight:700}
+.big2{font-family:var(--f-display);font-stretch:75%;font-weight:800;font-size:22px}
+.sw.vline{width:0;height:12px;border-left:2px solid currentColor}
+.g-vl{stroke-width:2}
+.steps li{min-width:0}
+.math,.code{max-width:100%}
+.c1{stroke:var(--s1);fill:var(--s1);color:var(--s1)} .c2{stroke:var(--s2);fill:var(--s2);color:var(--s2)}
+.c3{stroke:var(--s3);fill:var(--s3);color:var(--s3)} .c4{stroke:var(--s4);fill:var(--s4);color:var(--s4)}
+.ln.c1,.ln.c2,.ln.c3,.ln.c4{fill:none}
+.f-s3{fill:var(--s3)} .f-band2{fill:var(--sha);fill-opacity:.55} .f-strip{fill:var(--ec);fill-opacity:.55}
+.prose{align-content:start}
+.g-fn{fill:none;stroke:var(--ink);stroke-width:2}
+.g-pre{stroke:var(--hot);stroke-width:3}
+td.err{color:var(--ink-2)}
+input[type=text]{font-family:var(--f-mono);font-size:14px;padding:8px 10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;min-width:0}
+textarea{font-family:var(--f-mono);font-size:13px;padding:8px 10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;width:100%;min-height:140px;line-height:1.5;resize:vertical}
+textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+table.ct td,table.ct th{text-align:right}
+table.ct td:first-child,table.ct th:first-child{text-align:left}
+table.ct tr.tot td{border-top:1.5px solid var(--ink);font-weight:700}
+table.ct td.tot{font-weight:700;border-left:1.5px solid var(--ink)}
+.cellsub{display:block;font-size:10.5px;color:var(--ink-3)}
+.pos{background:color-mix(in srgb,var(--s1) var(--a),transparent)}
+.neg{background:color-mix(in srgb,var(--s2) var(--a),transparent)}
+.verdict{border:2px solid var(--ink);padding:12px 16px;display:grid;gap:4px;max-width:88ch}
+.verdict .big{font-family:var(--f-display);font-stretch:75%;font-weight:800;font-size:28px;line-height:1.1}
+.verdict.dep .big{color:var(--hot)} .verdict.ind .big{color:var(--ok)}
+.diag text{font-family:var(--f-mono)}
+.g-box{fill:var(--sheet);stroke:var(--ink);stroke-width:1.5}
+.g-arr{stroke:var(--ink);stroke-width:1.8;fill:none}
+.g-arrx{stroke:var(--hot);stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+.g-boxt{fill:var(--ink);font-family:var(--f-display);font-weight:800;font-size:14px}
+.g-dot{fill:var(--ink)}
+.f-s1{fill:var(--s1)} .f-s2{fill:var(--s2)} .f-s4{fill:var(--s4)}
+.cols.two.wide{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media (max-width:900px){.cols.two.wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){table.stack thead{display:none} table.stack tr{display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1.5px solid var(--hair);padding:6px 0} table.stack td{border:0;padding:3px 10px;min-width:0!important;white-space:normal;text-align:left} table.stack td[data-l]::before{content:attr(data-l) "  ";color:var(--ink-3);font-family:var(--f-mono);font-size:10px;letter-spacing:.04em}}
+.yes{color:var(--ok);font-weight:700} .no{color:var(--hot);font-weight:700}
+</style>
+<div class="sheet" id="top">
+  <header class="hero">
+    <div class="label">Homework · GBM and Ornstein–Uhlenbeck · Multinomial to Poisson · Markov and Chebyshev</div>
+    <h1>Drift, pull-back <span class="a">and bounded tails</span></h1>
+    <p class="lede">Part 1 changes the simulation of the previous homework: instead of a counting process built from exponential waits, it builds two continuous processes from Gaussian increments, geometric Brownian motion and the mean-reverting Ornstein–Uhlenbeck process, and compares their trajectories. Part 2 shows that the multinomial distribution with cell probabilities λ<sub>i</sub>/n tends to independent Poisson laws as n → ∞. Part 3 proves the Markov and Chebyshev inequalities, first for discrete and then for continuous distributions. Everything is computed in the browser.</p>
+    <div class="trio" aria-label="Overview">
+      <div><span class="label">Two diffusions</span><span class="fx">GBM · OU</span><b>Growth or pull-back</b><span class="s">dS = μS dt + σS dW against dX = θ(m − X) dt + σ dW</span></div>
+      <div><span class="label">Poisson limit</span><span class="fx">p<sub>i</sub> = λ<sub>i</sub>/n</span><b>Multinomial → Poisson</b><span class="s">distance to the limit at most Λ²/n</span></div>
+      <div><span class="label">Tail bounds</span><span class="fx">P(X ≥ a) ≤ E X/a</span><b>Markov and Chebyshev</b><span class="s">P(|X − μ| ≥ kσ) ≤ 1/k²</span></div>
+    </div>
+  </header>
+
+  <dl class="tb">
+    <div><dt class="label">Part 1</dt><dd>GBM and OU paths</dd></div>
+    <div><dt class="label">Part 2</dt><dd>multinomial → Poisson</dd></div>
+    <div><dt class="label">Part 3</dt><dd>Markov, Chebyshev</dd></div>
+    <div><dt class="label">Print</dt><dd><button class="themebtn" id="themeBtn" type="button">Blueprint</button></dd></div>
+  </dl>
+
+  <div class="partbar"><b>Part 1 · Geometric Brownian motion and Ornstein–Uhlenbeck</b><span>same noise, two different dynamics</span></div>
+
+  <section class="block" aria-labelledby="h1x">
+    <div class="ph"><h2 id="h1x"><span class="tag">§1</span>The two models and how they are simulated</h2>
+      <p class="q">W(t) is a standard Brownian motion: W(0) = 0, independent increments, W(t + h) − W(t) ~ N(0, h).</p></div>
+    <div class="inner">
+      <div class="cols two">
+        <div class="prose">
+          <h3>Geometric Brownian motion</h3>
+          <div class="math">dS = μS dt + σS dW, &nbsp;S(0) = S<sub>0</sub> &gt; 0<br>
+            S(t) = S<sub>0</sub> exp((μ − σ²/2)t + σW(t))<br>
+            E S(t) = S<sub>0</sub>e<sup>μt</sup>, &nbsp;Var S(t) = S<sub>0</sub>²e<sup>2μt</sup>(e<sup>σ²t</sup> − 1)</div>
+          <p>The change is proportional to the current level, so it is the relative (log) changes that are Gaussian: ln S(t) ~ N(ln S<sub>0</sub> + (μ − σ²/2)t, σ²t) and S(t) is lognormal. The path stays positive, the mean grows exponentially and the variance grows even faster. The median S<sub>0</sub>e<sup>(μ−σ²/2)t</sup> is below the mean, because a few paths go very high. This is the standard model for a stock price (Black–Scholes).</p>
+        </div>
+        <div class="prose">
+          <h3>Ornstein–Uhlenbeck (mean reverting)</h3>
+          <div class="math">dX = θ(m − X) dt + σ dW, &nbsp;X(0) = x<sub>0</sub><br>
+            X(t) = m + (x<sub>0</sub> − m)e<sup>−θt</sup> + σ∫<sub>0</sub><sup>t</sup> e<sup>−θ(t−s)</sup>dW(s)<br>
+            E X(t) = m + (x<sub>0</sub> − m)e<sup>−θt</sup>, &nbsp;Var X(t) = σ²(1 − e<sup>−2θt</sup>)/(2θ)</div>
+          <p>The drift pushes X back towards the level m with strength θ, and the noise is additive. X(t) is normal for every t. The mean approaches m with half-life ln 2/θ, and the variance does not grow without bound but levels off at σ²/(2θ), the stationary distribution N(m, σ²/(2θ)). X can become negative. It is used for interest rates (Vasicek), spreads and physical velocities.</p>
+        </div>
+      </div>
+      <div class="cols two">
+        <div class="prose">
+          <h3>Changing the previous simulation</h3>
+          <p>The Poisson process was built by adding independent exponential waits. Here the time axis is a grid t<sub>j</sub> = jΔ with Δ = T/N, and each step adds an independent Gaussian increment ΔW = √Δ·Z with Z ~ N(0, 1). Both processes use the same Z at each step, so the differences between the two paths come only from the dynamics.</p>
+          <p>Instead of the Euler scheme S += μSΔ + σS√Δ Z, the code uses the exact one-step solutions above. They have no discretisation error, so the empirical moments can be compared with the formulas at any Δ.</p>
+        </div>
+        <pre class="code"><span class="kw">function</span> paths(p, T, N) {
+  <span class="kw">const</span> d = T / N, ed = Math.exp(-p.theta * d);
+  <span class="kw">const</span> sdOU = p.sX * Math.sqrt((1 - ed * ed) / (2 * p.theta));
+  <span class="kw">const</span> a = (p.mu - p.sS ** 2 / 2) * d, b = p.sS * Math.sqrt(d);
+  <span class="kw">const</span> S = [p.S0], X = [p.x0];
+  <span class="kw">for</span> (<span class="kw">let</span> j = 1; j &lt;= N; j++) {
+    <span class="kw">const</span> z = jStat.normal.sample(0, 1);
+    S.push(S[j - 1] * Math.exp(a + b * z));
+    X.push(p.m + (X[j - 1] - p.m) * ed + sdOU * z);
+  }
+  <span class="kw">return</span> { S, X };
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h2x">
+    <div class="ph"><h2 id="h2x"><span class="tag">§2</span>Trajectories compared</h2>
+      <p class="q">M paths of each process on N = 250 steps. Grey: 25 sample paths. Coloured: path 1 of each model, driven by the same noise. Dashed: the theoretical mean. Shaded: the theoretical 5%–95% band.</p></div>
+    <div class="inner">
+      <div class="controls">
+        <div class="field"><label class="label" for="muIn">GBM drift <span class="nc">μ</span></label><div class="krow"><input type="range" id="muIn" min="-0.2" max="0.3" step="0.01" value="0.08" style="width:140px"><output id="muOut">0.08</output></div></div>
+        <div class="field"><label class="label" for="sSIn">GBM volatility <span class="nc">σ</span></label><div class="krow"><input type="range" id="sSIn" min="0.05" max="0.6" step="0.01" value="0.25" style="width:140px"><output id="sSOut">0.25</output></div></div>
+        <div class="field"><label class="label" for="thIn">OU speed <span class="nc">θ</span></label><div class="krow"><input type="range" id="thIn" min="0.1" max="5" step="0.1" value="1.5" style="width:140px"><output id="thOut">1.5</output></div></div>
+        <div class="field"><label class="label" for="mIn">OU level <span class="nc">m</span></label><div class="krow"><input type="range" id="mIn" min="50" max="150" step="5" value="120" style="width:140px"><output id="mOut">120</output></div></div>
+        <div class="field"><label class="label" for="sXIn">OU noise <span class="nc">σ</span></label><div class="krow"><input type="range" id="sXIn" min="2" max="40" step="1" value="15" style="width:140px"><output id="sXOut">15</output></div></div>
+        <div class="field"><label class="label" for="TIn">Horizon <span class="nc">T</span></label><select id="TIn"><option>1</option><option>2</option><option selected>5</option><option>10</option></select></div>
+        <div class="field"><label class="label" for="MIn">Paths <span class="nc">M</span></label><select id="MIn"><option>200</option><option selected>1000</option><option>5000</option></select></div>
+        <button class="btn primary" id="dNew" type="button">Simulate again</button>
+      </div>
+      <p class="note">Both processes start at 100 (S<sub>0</sub> = x<sub>0</sub> = 100), so they can be drawn on the same scale.</p>
+      <div class="stats" id="dTiles"></div>
+      <div class="cols two">
+        <div class="chart"><h3 id="gbmH">Geometric Brownian motion</h3><div class="svgw" id="chGbm"></div></div>
+        <div class="chart"><h3 id="ouH">Ornstein–Uhlenbeck</h3><div class="svgw" id="chOu"></div></div>
+        <div class="chart"><h3>Path 1 of each model, same noise</h3><p class="sub">The same increments ΔW move both paths. GBM turns them into relative changes that accumulate; OU forgets them at rate θ.</p><div class="svgw" id="chPair"></div>
+          <div class="legend"><span class="c1"><i class="sw line"></i>GBM</span><span class="c3"><i class="sw line"></i>OU</span><span class="cI"><i class="sw dash"></i>OU level m</span></div></div>
+        <div class="chart"><h3>Standard deviation across paths</h3><p class="sub">Log scale. Lines: empirical. Dashed: theory. GBM keeps spreading, OU settles at σ/√(2θ).</p><div class="svgw" id="chSd"></div>
+          <div class="legend"><span class="c1"><i class="sw line"></i>GBM</span><span class="c3"><i class="sw line"></i>OU</span><span class="cI"><i class="sw dash"></i>theory</span></div></div>
+        <div class="chart"><h3 id="hGH">S(T) across paths</h3><p class="sub">Curve: the lognormal density.</p><div class="svgw" id="chGT"></div></div>
+        <div class="chart"><h3 id="hOH">X(T) across paths</h3><p class="sub">Curve: the normal density with the OU mean and variance.</p><div class="svgw" id="chOT"></div></div>
+      </div>
+      <div class="tablewrap"><table class="stack"><thead><tr><th>Time</th><th class="num">GBM mean<br><span class="nc">empirical / theory</span></th><th class="num">GBM sd<br><span class="nc">empirical / theory</span></th><th class="num">OU mean<br><span class="nc">empirical / theory</span></th><th class="num">OU sd<br><span class="nc">empirical / theory</span></th><th class="num">corr(S, X)</th></tr></thead><tbody id="dT"></tbody></table></div>
+      <ul class="findings" id="fD"></ul>
+    </div>
+  </section>
+
+  <div class="partbar"><b>Part 2 · The Poisson limit of the multinomial</b><span>n trials, rare outcomes with probability λ<sub>i</sub>/n</span></div>
+
+  <section class="block" aria-labelledby="h3x">
+    <div class="ph"><h2 id="h3x"><span class="tag">§3</span>Statement and proof</h2>
+      <p class="q">n independent trials, each falling into one of k + 1 cells. Cell i = 1, …, k has probability p<sub>i</sub> = λ<sub>i</sub>/n and cell 0 has the rest, 1 − Λ/n with Λ = λ<sub>1</sub> + … + λ<sub>k</sub>. N<sub>i</sub> counts the trials in cell i.</p></div>
+    <div class="inner">
+      <div class="callout"><b>Theorem.</b> With λ<sub>1</sub>, …, λ<sub>k</sub> fixed, for all n<sub>1</sub>, …, n<sub>k</sub> ≥ 0, P(N<sub>1</sub> = n<sub>1</sub>, …, N<sub>k</sub> = n<sub>k</sub>) → Π<sub>i</sub> e<sup>−λ<sub>i</sub></sup>λ<sub>i</sub><sup>n<sub>i</sub></sup>/n<sub>i</sub>! as n → ∞. The counts become independent Poisson(λ<sub>i</sub>) variables. For k = 1 this is the binomial-to-Poisson limit.</div>
+      <ol class="steps">
+        <li><b>The multinomial probability.</b> Write s = n<sub>1</sub> + … + n<sub>k</sub>. For n ≥ s,
+          <div class="math" style="margin-top:8px">P(N<sub>1</sub> = n<sub>1</sub>, …, N<sub>k</sub> = n<sub>k</sub>) = n! / (n<sub>1</sub>!⋯n<sub>k</sub>!(n − s)!) · Π<sub>i</sub> (λ<sub>i</sub>/n)<sup>n<sub>i</sub></sup> · (1 − Λ/n)<sup>n−s</sup><br>
+          = <span class="hl">[n!/((n − s)! n<sup>s</sup>)]</span> · <span class="hl">(1 − Λ/n)<sup>n</sup></span> · <span class="hl">(1 − Λ/n)<sup>−s</sup></span> · Π<sub>i</sub> λ<sub>i</sub><sup>n<sub>i</sub></sup>/n<sub>i</sub>!</div>
+          The n<sup>s</sup> in the denominator collects the n<sup>n<sub>i</sub></sup> of every cell.</li>
+        <li><b>The three factors.</b> With s and the n<sub>i</sub> fixed:
+          <div class="math" style="margin-top:8px">n!/((n − s)! n<sup>s</sup>) = (n/n)·((n − 1)/n)⋯((n − s + 1)/n) → 1 <span class="c">&nbsp;a fixed number s of factors, each → 1</span><br>
+          (1 − Λ/n)<sup>n</sup> → e<sup>−Λ</sup> <span class="c">&nbsp;since n·ln(1 − Λ/n) → −Λ</span><br>
+          (1 − Λ/n)<sup>−s</sup> → 1</div></li>
+        <li><b>Limit.</b> Multiplying, and using e<sup>−Λ</sup> = Π<sub>i</sub> e<sup>−λ<sub>i</sub></sup>,
+          <div class="math" style="margin-top:8px">P(N<sub>1</sub> = n<sub>1</sub>, …, N<sub>k</sub> = n<sub>k</sub>) → <span class="hl">Π<sub>i</sub> e<sup>−λ<sub>i</sub></sup>λ<sub>i</sub><sup>n<sub>i</sub></sup>/n<sub>i</sub>!</span></div>
+          The limit factorises, so the limiting counts are independent, each Poisson(λ<sub>i</sub>). ∎</li>
+        <li><b>The same with generating functions.</b> The multinomial has joint PGF E[Π z<sub>i</sub><sup>N<sub>i</sub></sup>] = (1 + Σ<sub>i</sub> λ<sub>i</sub>(z<sub>i</sub> − 1)/n)<sup>n</sup> → exp(Σ<sub>i</sub> λ<sub>i</sub>(z<sub>i</sub> − 1)) = Π<sub>i</sub> e<sup>λ<sub>i</sub>(z<sub>i</sub>−1)</sup>, the PGF of independent Poisson(λ<sub>i</sub>), and convergence of PGFs implies convergence of the probabilities.</li>
+        <li><b>How fast.</b> Given the total S = N<sub>1</sub> + … + N<sub>k</sub>, the multinomial splits S into the cells with probabilities λ<sub>i</sub>/Λ, and so does the Poisson limit (thinning). So the joint distance equals the distance between the totals, S ~ Binomial(n, Λ/n) against Poisson(Λ), and Le Cam's inequality gives
+          <div class="math" style="margin-top:8px">d<sub>TV</sub> = ½ Σ |P<sub>multinomial</sub> − P<sub>Poisson</sub>| ≤ n·(Λ/n)² = Λ²/n</div>
+          The error goes to 0 like 1/n. Also Cov(N<sub>i</sub>, N<sub>j</sub>) = −np<sub>i</sub>p<sub>j</sub> = −λ<sub>i</sub>λ<sub>j</sub>/n → 0: the negative dependence between cells disappears in the limit.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h4x">
+    <div class="ph"><h2 id="h4x"><span class="tag">§4</span>Numerical check</h2>
+      <p class="q">k = 2 rare cells. Exact multinomial probabilities, computed with log-factorials (jStat.gammaln), against the product of two Poisson laws.</p></div>
+    <div class="inner">
+      <div class="controls">
+        <div class="field"><label class="label" for="l1In"><span class="nc">λ₁</span></label><div class="krow"><input type="range" id="l1In" min="0.5" max="8" step="0.5" value="2" style="width:140px"><output id="l1Out">2.0</output></div></div>
+        <div class="field"><label class="label" for="l2In"><span class="nc">λ₂</span></label><div class="krow"><input type="range" id="l2In" min="0.5" max="8" step="0.5" value="3.5" style="width:140px"><output id="l2Out">3.5</output></div></div>
+        <div class="field"><label class="label" for="nIn">Trials <span class="nc">n</span></label><div class="krow"><input type="range" id="nIn" min="0" max="1000" step="1" value="333" style="width:200px"><output id="nOut">20</output></div></div>
+      </div>
+      <div class="stats" id="mTiles"></div>
+      <div class="cols two">
+        <div class="chart"><h3 id="m1H">Marginal of N₁</h3><p class="sub">Bars: multinomial (its marginal is Binomial(n, λ₁/n)). Ticks: Poisson(λ₁).</p><div class="svgw" id="chM1"></div></div>
+        <div class="chart"><h3 id="m2H">Marginal of N₂</h3><p class="sub">Bars: multinomial (Binomial(n, λ₂/n)). Ticks: Poisson(λ₂).</p><div class="svgw" id="chM2"></div></div>
+      </div>
+      <div class="cols two wide">
+        <div class="chart"><h3>Distance to the limit as n grows</h3><p class="sub">Log–log. The joint distance d<sub>TV</sub> computed over the whole grid of (n₁, n₂), and the bound Λ²/n. Both fall like 1/n.</p><div class="svgw" id="chTV"></div>
+          <div class="legend"><span class="c2"><i class="sw line"></i>joint d<sub>TV</sub></span><span class="cI"><i class="sw dash"></i>bound Λ²/n</span><span class="c2"><i class="sw vline"></i>current n</span></div></div>
+        <div class="chart"><h3 id="jH">Joint probabilities</h3><p class="sub">Multinomial / product of Poissons, in %.</p><div class="tablewrap"><table id="jT"></table></div></div>
+      </div>
+      <ul class="findings" id="fM"></ul>
+    </div>
+  </section>
+
+  <div class="partbar"><b>Part 3 · Markov and Chebyshev</b><span>bounds on tails that use only the mean and the variance</span></div>
+
+  <section class="block" aria-labelledby="h5x">
+    <div class="ph"><h2 id="h5x"><span class="tag">§5</span>Proofs</h2>
+      <p class="q">X is a random variable with mean μ = E X and variance σ² = E(X − μ)².</p></div>
+    <div class="inner">
+      <div class="callout"><b>Markov.</b> If X ≥ 0 and a &gt; 0, then P(X ≥ a) ≤ E X / a. &nbsp;<b>Chebyshev.</b> If σ² &lt; ∞ and k &gt; 0, then P(|X − μ| ≥ kσ) ≤ 1/k², or equivalently P(|X − μ| ≥ ε) ≤ σ²/ε².</div>
+      <div class="cols two">
+        <div class="prose">
+          <h3>Markov, discrete case</h3>
+          <p>Let X take the values x<sub>j</sub> ≥ 0 with probabilities p<sub>j</sub>. Drop the terms with x<sub>j</sub> &lt; a, which are ≥ 0, and use x<sub>j</sub> ≥ a in the rest:</p>
+          <div class="math">E X = Σ<sub>j</sub> x<sub>j</sub>p<sub>j</sub> ≥ Σ<sub>x<sub>j</sub> ≥ a</sub> x<sub>j</sub>p<sub>j</sub> ≥ a Σ<sub>x<sub>j</sub> ≥ a</sub> p<sub>j</sub> = a·P(X ≥ a)</div>
+          <p>Dividing by a gives the inequality. ∎ Both steps need X ≥ 0: for the first, the dropped terms must not be negative.</p>
+          <h3>Chebyshev from Markov</h3>
+          <p>Y = (X − μ)² is non-negative with E Y = σ². The events {|X − μ| ≥ kσ} and {Y ≥ k²σ²} are the same, so Markov with a = k²σ² gives</p>
+          <div class="math">P(|X − μ| ≥ kσ) = P(Y ≥ k²σ²) ≤ E Y/(k²σ²) = σ²/(k²σ²) = 1/k²</div>
+          <p>∎ The bound says something only for k &gt; 1. For k = 2 at least 75% of the mass is within two standard deviations, for any distribution with finite variance.</p>
+        </div>
+        <div class="prose">
+          <h3>Continuous case</h3>
+          <p>If X ≥ 0 has density f, the sums become integrals and the proof is the same:</p>
+          <div class="math">E X = ∫<sub>0</sub><sup>∞</sup> x f(x) dx ≥ ∫<sub>a</sub><sup>∞</sup> x f(x) dx ≥ a ∫<sub>a</sub><sup>∞</sup> f(x) dx = a·P(X ≥ a)</div>
+          <p>Chebyshev follows from Markov exactly as before, with ∫(x − μ)²f(x)dx in place of the sum.</p>
+          <h3>Any distribution: indicator form</h3>
+          <p>A proof that covers discrete, continuous and mixed distributions at once uses the indicator 1{X ≥ a}. For X ≥ 0 the pointwise inequality</p>
+          <div class="math">a·1{X ≥ a} ≤ X</div>
+          <p>holds for every outcome (if X ≥ a the left side is a ≤ X, otherwise it is 0 ≤ X). Taking expectations, which preserves ≤, gives a·P(X ≥ a) ≤ E X. ∎ The same argument gives the general form P(g(X) ≥ c) ≤ E g(X)/c for any g ≥ 0, for example P(|X| ≥ a) ≤ E|X|<sup>p</sup>/a<sup>p</sup>.</p>
+          <h3>The bounds are sharp</h3>
+          <p>Markov holds with equality for X taking only the values 0 and a. Chebyshev holds with equality for X = μ ± kσ with probability 1/(2k²) each and X = μ otherwise. So without more information about the distribution, neither bound can be improved.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h6x">
+    <div class="ph"><h2 id="h6x"><span class="tag">§6</span>The bounds against exact tails</h2>
+      <p class="q">Exact tail probabilities from jStat against the two bounds. Markov is the dashed line, Chebyshev the dashed curve 1/k².</p></div>
+    <div class="inner">
+      <div class="controls">
+        <div class="field"><label class="label" for="distSel">Distribution</label>
+          <select id="distSel">
+            <option value="exp" selected>Exponential(1)</option>
+            <option value="unif">Uniform(0, 1)</option>
+            <option value="gam">Gamma(3, 1)</option>
+            <option value="lnorm">Lognormal(0, 1)</option>
+            <option value="pois">Poisson(4)</option>
+            <option value="bin">Binomial(10, 0.3)</option>
+            <option value="two">Two points {0, 4}, P(4) = 0.25</option>
+          </select></div>
+      </div>
+      <div class="stats" id="tTiles"></div>
+      <div class="cols two">
+        <div class="chart"><h3 id="mkH">Markov: P(X ≥ a) and E X / a</h3><div class="svgw" id="chMk"></div>
+          <div class="legend"><span class="c1"><i class="sw line"></i>exact P(X ≥ a)</span><span class="cI"><i class="sw dash"></i>Markov bound</span></div></div>
+        <div class="chart"><h3 id="chH">Chebyshev: P(|X − μ| ≥ kσ) and 1/k²</h3><div class="svgw" id="chCh"></div>
+          <div class="legend"><span class="c4"><i class="sw line"></i>exact</span><span class="cI"><i class="sw dash"></i>Chebyshev bound</span></div></div>
+      </div>
+      <div class="cols two">
+        <div class="chart"><h3>Markov at a few points</h3><div class="tablewrap"><table id="mkT"></table></div></div>
+        <div class="chart"><h3>Chebyshev at a few points</h3><div class="tablewrap"><table id="chT"></table></div></div>
+      </div>
+      <ul class="findings" id="fT"></ul>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h7x">
+    <div class="ph"><h2 id="h7x"><span class="tag">§7</span>Conclusions</h2></div>
+    <div class="inner"><ul class="findings" id="fConc"></ul></div>
+  </section>
+</div>
+<div id="tip" hidden></div>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const tick = () => new Promise(r => setTimeout(r, 0));
+const int = v => Math.round(v).toLocaleString('en-US');
+const SUPD = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+const sup = e => String(e).split('').map(c => SUPD[c]).join('');
+const pow10 = e => e === 0 ? '1' : e === 1 ? '10' : '10' + sup(e);
+const sci = (v, d) => { const [a, e] = v.toExponential(d).split('e'); return a + '×10' + sup(+e); };
+const z0 = s => /^-0\.?0*$/.test(s) ? s.slice(1) : s;
+function fs(v, s = 3) {
+  if (!Number.isFinite(v)) return '—'; if (v === 0) return '0';
+  const a = Math.abs(v); if (a >= 1e7 || a < 1e-3) return sci(v, s - 1);
+  const d = Math.max(0, s - 1 - Math.floor(Math.log10(a))); return v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
+}
+const pct = (v, d = 1) => Number.isFinite(v) ? (v * 100).toFixed(d) + '%' : '—';
+function pp(v) { if (!Number.isFinite(v)) return '—'; if (v === 0) return '0'; if (v < 1e-4) return sci(v, 1); return v < 0.01 ? v.toFixed(4) : v.toFixed(3); }
+const nLab = v => v < 1 ? pow10(Math.round(Math.log10(v))) : v >= 1e4 && Math.log10(v) % 1 === 0 ? pow10(Math.log10(v)) : int(v);
+
+function logGrid(n, N) { const out = []; let last = 0; for (let i = 0; i < N; i++) { const k = Math.round(Math.pow(n, i / (N - 1))); if (k > last) { out.push(k); last = k; } } return out; }
+const NSV = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NSV, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); if (parent) parent.appendChild(e); return e; }
+function txt(s, x, y, cls, anchor, content) { const t = el('text', { x, y, class: cls, 'text-anchor': anchor || 'start' }, s); t.textContent = content; return t; }
+const tip = $('tip');
+function showTip(ev, strong, lines) {
+  tip.textContent = ''; const s = document.createElement('strong'); s.textContent = strong; tip.appendChild(s);
+  for (const l of lines) { const d = document.createElement('div'); if (Array.isArray(l)) { const k = document.createElement('span'); k.className = 'k ' + l[0]; d.appendChild(k); d.appendChild(document.createTextNode(l[1])); } else d.textContent = l; tip.appendChild(d); }
+  tip.hidden = false; const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14; if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px';
+}
+const hideTip = () => { tip.hidden = true; };
+function niceTicks(lo, hi, count = 4) {
+  const span = hi - lo; if (span <= 0) return [lo];
+  const raw = span / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw;
+  const out = []; for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9 * Math.abs(step); v += step) out.push(+v.toFixed(10)); return out;
+}
+function tickLab(v) { const a = Math.abs(v); if (a >= 1e4) return (v / 1000).toLocaleString('en-US') + 'k'; return String(+v.toPrecision(6)); }
+function svgBox(wrap, h) { wrap.textContent = ''; const w = Math.max(220, wrap.clientWidth); return { s: el('svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}`, role: 'img' }, wrap), w, h }; }
+function marker(s, shape, x, y, cls, r = 4.5) {
+  if (shape === 'circle') return el('circle', { cx: x, cy: y, r, class: cls + ' mk' }, s);
+  if (shape === 'square') return el('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, class: cls + ' mk' }, s);
+  return el('path', { d: `M${x},${y - r - 1} L${x + r + 1},${y + r} L${x - r - 1},${y + r}Z`, class: cls + ' mk' }, s);
+}
+const pathD = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+function logX(s, lo, hi, m, w, h, label) {
+  const L0 = Math.log10(lo), L1 = Math.log10(hi), X = v => m.l + (Math.log10(v) - L0) / (L1 - L0 || 1) * (w - m.l - m.r);
+  for (let e = Math.ceil(L0 - 1e-9); e <= L1 + 1e-9; e++) { const v = 10 ** e; if (w < 420 && e % 2 && e !== Math.round(L1)) continue; txt(s, X(v), h - m.b + 15, 'g-t', 'middle', nLab(v)); el('line', { x1: X(v), x2: X(v), y1: h - m.b, y2: h - m.b + 4, class: 'g-axis' }, s); }
+  el('line', { x1: m.l, x2: w - m.r, y1: h - m.b + .5, y2: h - m.b + .5, class: 'g-axis' }, s);
+  if (label) txt(s, w - m.r, h - 2, 'g-tl', 'end', label);
+  return X;
+}
+function linY(s, lo, hi, m, w, h, fmt, count = 4) {
+  const Y = v => h - m.b - (v - lo) / (hi - lo || 1) * (h - m.t - m.b);
+  for (const t of niceTicks(lo, hi, count)) { el('line', { x1: m.l, x2: w - m.r, y1: Y(t), y2: Y(t), class: 'g-hair' }, s); txt(s, m.l - 6, Y(t) + 3.5, 'g-t', 'end', fmt ? fmt(t) : tickLab(t)); }
+  return Y;
+}
+function logY(s, lo, hi, m, w, h) {
+  const L0 = Math.floor(Math.log10(lo)), L1 = Math.ceil(Math.log10(hi)), Y = v => h - m.b - (Math.log10(Math.max(v, 10 ** L0)) - L0) / (L1 - L0 || 1) * (h - m.t - m.b);
+  const every = Math.ceil((L1 - L0) / 6);
+  for (let e = L0; e <= L1; e++) { if ((e - L0) % every) continue; el('line', { x1: m.l, x2: w - m.r, y1: Y(10 ** e), y2: Y(10 ** e), class: 'g-hair' }, s); txt(s, m.l - 6, Y(10 ** e) + 3.5, 'g-t', 'end', pow10(e)); }
+  return Y;
+}
+function crosshair(s, m, w, h, xs, onIdx) {
+  const cross = el('line', { x1: 0, x2: 0, y1: m.t, y2: h - m.b, class: 'g-cross', visibility: 'hidden' }, s);
+  const hit = el('rect', { x: m.l - 8, y: m.t, width: w - m.l - m.r + 16, height: h - m.t - m.b, fill: 'transparent' }, s);
+  const move = ev => {
+    const r = s.getBoundingClientRect(), x = ev.clientX - r.left; let lo = 0, hi = xs.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (xs[mid] < x) lo = mid; else hi = mid; }
+    const i = Math.abs(xs[lo] - x) <= Math.abs(xs[hi] - x) ? lo : hi;
+    cross.setAttribute('x1', xs[i]); cross.setAttribute('x2', xs[i]); cross.setAttribute('visibility', 'visible'); onIdx(ev, i);
+  };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
+}
+function drawHist(wrap, c) {
+  const { s, w, h } = svgBox(wrap, c.h || 130), m = { l: c.ml ?? 34, r: 8, t: 8, b: 24 };
+  const X = v => m.l + (v - c.lo) / (c.hi - c.lo) * (w - m.l - m.r);
+  const vals = c.vals, nb = vals.length;
+  let yMax = 0; for (let i = 0; i < nb; i++) yMax = Math.max(yMax, vals[i], c.exp ? c.exp[i] : 0);
+  if (c.curve) for (let i = 0; i <= 60; i++) yMax = Math.max(yMax, c.curve(c.lo + i / 60 * (c.hi - c.lo)));
+  yMax = yMax * 1.08 || 1;
+  const Y = linY(s, 0, yMax, m, w, h, c.yfmt, 3);
+  for (const t of niceTicks(c.lo, c.hi, w < 300 ? 3 : 4)) txt(s, X(t), h - m.b + 14, 'g-t', 'middle', c.xfmt ? c.xfmt(t) : tickLab(t));
+  el('line', { x1: m.l, x2: w - m.r, y1: h - m.b + .5, y2: h - m.b + .5, class: 'g-axis' }, s);
+  for (let i = 0; i < nb; i++) {
+    const x0 = X(c.edges[i]), x1 = X(c.edges[i + 1]), bw = x1 - x0, gap = bw > 4 ? 1 : 0;
+    if (vals[i] > 0) el('rect', { x: x0 + gap / 2, y: Y(vals[i]), width: Math.max(1, bw - gap), height: Y(0) - Y(vals[i]), class: c.cls }, s);
+    if (c.exp && c.exp[i] > yMax * 0.004 && bw >= 3) el('line', { x1: x0, x2: x1, y1: Y(c.exp[i]), y2: Y(c.exp[i]), class: 'b-exp' }, s);
+  }
+  if (c.curve) { const pts = []; for (let i = 0; i <= 160; i++) { const v = c.lo + i / 160 * (c.hi - c.lo); pts.push([X(v), Y(c.curve(v))]); } el('path', { d: pathD(pts), class: 'g-curve' }, s); }
+  for (const v of c.vlines || []) { if (v.x < c.lo || v.x > c.hi) continue; const l = el('line', { x1: X(v.x), x2: X(v.x), y1: m.t, y2: h - m.b, class: 'g-vl' }, s); l.style.stroke = v.color; if (v.dash) l.setAttribute('stroke-dasharray', '5 4'); }
+  if (c.xlabel) txt(s, w - m.r, h - 2, 'g-tl', 'end', c.xlabel);
+  const mids = []; for (let i = 0; i < nb; i++) mids.push((X(c.edges[i]) + X(c.edges[i + 1])) / 2);
+  const hit = el('rect', { x: m.l, y: m.t, width: w - m.l - m.r, height: h - m.t - m.b, fill: 'transparent' }, s);
+  const move = ev => { const r = s.getBoundingClientRect(), x = ev.clientX - r.left; let best = 0; for (let i = 1; i < nb; i++) if (Math.abs(mids[i] - x) < Math.abs(mids[best] - x)) best = i; showTip(ev, c.tipT(best), c.tipL(best)); };
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerleave', hideTip);
+}
+
+const neg = s => String(s).replace(/^-/, '−');
+const fx = (v, d) => neg(v.toFixed(d));
+const li = a => a.map(x => `<li>${x}</li>`).join('');
+const tile = (l, v, s, big) => `<div class="stat"><span class="label">${l}</span><span class="v"${big ? '' : ' style="font-size:22px"'}>${v}</span><span class="s">${s}</span></div>`;
+const PHI = p => jStat.normal.inv(p, 0, 1);
+
+function linX(s, lo, hi, m, w, h, label) {
+  const X = v => m.l + (v - lo) / (hi - lo || 1) * (w - m.l - m.r);
+  for (const t of niceTicks(lo, hi, w < 360 ? 3 : 5)) txt(s, X(t), h - m.b + 15, 'g-t', 'middle', tickLab(t));
+  el('line', { x1: m.l, x2: w - m.r, y1: h - m.b + .5, y2: h - m.b + .5, class: 'g-axis' }, s);
+  if (label) txt(s, w - m.r, h - 2, 'g-tl', 'end', label);
+  return X;
+}
+let CLIP = 0;
+function clipG(s, m, w, h) { const id = 'clip' + (++CLIP), cp = el('clipPath', { id }, s); el('rect', { x: m.l, y: m.t, width: w - m.l - m.r, height: h - m.t - m.b }, cp); return el('g', { 'clip-path': `url(#${id})` }, s); }
+
+const P = { mu: 0.08, sS: 0.25, theta: 1.5, m: 120, sX: 15, T: 5, M: 1000, S0: 100, x0: 100, N: 250 };
+let SIM = null;
+const th = {
+  mS: t => P.S0 * Math.exp(P.mu * t),
+  sdS: t => P.S0 * Math.exp(P.mu * t) * Math.sqrt(Math.exp(P.sS ** 2 * t) - 1),
+  qS: (p, t) => P.S0 * Math.exp((P.mu - P.sS ** 2 / 2) * t + P.sS * Math.sqrt(t) * PHI(p)),
+  mX: t => P.m + (P.x0 - P.m) * Math.exp(-P.theta * t),
+  sdX: t => P.sX * Math.sqrt((1 - Math.exp(-2 * P.theta * t)) / (2 * P.theta)),
+  qX: (p, t) => th.mX(t) + th.sdX(t) * PHI(p)
+};
+
+function simulate() {
+  const { N, M, T } = P, d = T / N, ed = Math.exp(-P.theta * d), sdOU = P.sX * Math.sqrt((1 - ed * ed) / (2 * P.theta));
+  const a = (P.mu - P.sS ** 2 / 2) * d, b = P.sS * Math.sqrt(d);
+  const sS = new Float64Array(N + 1), sS2 = new Float64Array(N + 1), sX = new Float64Array(N + 1), sX2 = new Float64Array(N + 1), sSX = new Float64Array(N + 1);
+  const ST = new Float64Array(M), XT = new Float64Array(M), SH = new Float64Array(M), XH = new Float64Array(M), keep = [], jh = N >> 1;
+  let minS = Infinity, minX = Infinity;
+  for (let i = 0; i < M; i++) {
+    let s = P.S0, x = P.x0; const kp = i < 25 ? { S: [s], X: [x] } : null;
+    sS[0] += s; sS2[0] += s * s; sX[0] += x; sX2[0] += x * x; sSX[0] += s * x;
+    for (let j = 1; j <= N; j++) {
+      const z = jStat.normal.sample(0, 1);
+      s *= Math.exp(a + b * z); x = P.m + (x - P.m) * ed + sdOU * z;
+      sS[j] += s; sS2[j] += s * s; sX[j] += x; sX2[j] += x * x; sSX[j] += s * x;
+      if (s < minS) minS = s; if (x < minX) minX = x;
+      if (j === jh) { SH[i] = s; XH[i] = x; }
+      if (kp) { kp.S.push(s); kp.X.push(x); }
+    }
+    ST[i] = s; XT[i] = x; if (kp) keep.push(kp);
+  }
+  const mean = arr => Array.from(arr, v => v / M), sd = (s1, s2) => Array.from(s1, (v, j) => Math.sqrt(Math.max(0, (s2[j] - v * v / M) / (M - 1))));
+  const mS = mean(sS), mX = mean(sX), dS = sd(sS, sS2), dX = sd(sX, sX2);
+  const corr = Array.from(sSX, (v, j) => j === 0 ? NaN : (v / M - mS[j] * mX[j]) / (dS[j] * dX[j] * (M - 1) / M));
+  SIM = { d, mS, mX, dS, dX, corr, ST, XT, SH, XH, jh, keep, minS, minX, ts: Array.from({ length: N + 1 }, (_, j) => j * d) };
+}
+
+function pathChart(wrap, kind) {
+  const { s, w, h } = svgBox(wrap, 260), m = { l: 46, r: 10, t: 10, b: 26 }, ts = SIM.ts, T = P.T;
+  const q = kind === 'S' ? th.qS : th.qX, mf = kind === 'S' ? th.mS : th.mX, grid = ts.filter((_, j) => j % 5 === 0);
+  let lo = kind === 'S' ? Math.min(...grid.map(t => q(0.01, t))) : Math.min(P.x0, ...grid.slice(1).map(t => q(0.005, t)));
+  let hi = kind === 'S' ? Math.max(...grid.map(t => q(0.99, t))) : Math.max(P.x0, ...grid.slice(1).map(t => q(0.995, t)));
+  lo = Math.min(lo, P.S0); hi = Math.max(hi, P.S0); const pd = (hi - lo) * 0.05; lo -= pd; hi += pd;
+  const Y = linY(s, lo, hi, m, w, h, null, 4), X = linX(s, 0, T, m, w, h, 't'), g = clipG(s, m, w, h);
+  const up = grid.map(t => [X(t), Y(t === 0 ? (kind === 'S' ? P.S0 : P.x0) : q(0.95, t))]), dn = grid.map(t => [X(t), Y(t === 0 ? (kind === 'S' ? P.S0 : P.x0) : q(0.05, t))]).reverse();
+  el('path', { d: pathD(up.concat(dn)) + 'Z', class: 'g-band' }, g);
+  const step = Math.max(1, Math.round(P.N / Math.min(P.N, w)));
+  SIM.keep.forEach((k, i) => { if (i === 0) return; el('path', { d: pathD(k[kind].map((v, j) => [X(ts[j]), Y(v)]).filter((_, j) => j % step === 0)), class: 'g-path' }, g); });
+  el('path', { d: pathD(grid.map(t => [X(t), Y(mf(t))])), class: 'g-mean' }, g);
+  el('path', { d: pathD(SIM.keep[0][kind].map((v, j) => [X(ts[j]), Y(v)])), class: 'ln ' + (kind === 'S' ? 'c1' : 'c3') }, g);
+  if (kind === 'X') { const l = el('line', { x1: X(0), x2: X(T), y1: Y(P.m), y2: Y(P.m), class: 'g-ref' }, g); txt(s, w - m.r - 4, Y(P.m) - 5, 'g-tl', 'end', 'm = ' + P.m); }
+  const emp = kind === 'S' ? SIM.mS : SIM.mX, esd = kind === 'S' ? SIM.dS : SIM.dX, tsd = kind === 'S' ? th.sdS : th.sdX;
+  crosshair(s, m, w, h, ts.map(X), (ev, j) => showTip(ev, `t = ${fs(ts[j], 3)}`, [[kind === 'S' ? 'c1' : 'c3', `path 1: ${fs(SIM.keep[0][kind][j], 4)}`], `mean ${fs(emp[j], 4)} (theory ${fs(mf(ts[j]), 4)})`, `sd ${fs(esd[j], 3)} (theory ${fs(tsd(ts[j]), 3)})`, `5%–95%: ${fs(j ? q(0.05, ts[j]) : emp[0], 4)} – ${fs(j ? q(0.95, ts[j]) : emp[0], 4)}`]));
+}
+
+function pairChart() {
+  const { s, w, h } = svgBox($('chPair'), 240), m = { l: 46, r: 10, t: 10, b: 26 }, ts = SIM.ts, k = SIM.keep[0];
+  let lo = Math.min(...k.S, ...k.X, P.m), hi = Math.max(...k.S, ...k.X, P.m); const pd = (hi - lo) * 0.06; lo -= pd; hi += pd;
+  const Y = linY(s, lo, hi, m, w, h, null, 4), X = linX(s, 0, P.T, m, w, h, 't');
+  el('line', { x1: X(0), x2: X(P.T), y1: Y(P.m), y2: Y(P.m), class: 'g-ref' }, s);
+  el('path', { d: pathD(k.S.map((v, j) => [X(ts[j]), Y(v)])), class: 'ln c1' }, s);
+  el('path', { d: pathD(k.X.map((v, j) => [X(ts[j]), Y(v)])), class: 'ln c3' }, s);
+  crosshair(s, m, w, h, ts.map(X), (ev, j) => showTip(ev, `t = ${fs(ts[j], 3)}`, [['c1', `GBM ${fs(k.S[j], 4)}`], ['c3', `OU ${fs(k.X[j], 4)}`]]));
+}
+
+function sdChart() {
+  const { s, w, h } = svgBox($('chSd'), 240), m = { l: 46, r: 10, t: 10, b: 26 }, ts = SIM.ts, N = P.N;
+  const vals = []; for (let j = 1; j <= N; j++) vals.push(SIM.dS[j], SIM.dX[j], th.sdS(ts[j]), th.sdX(ts[j]));
+  const Y = logY(s, Math.min(...vals) * 0.8, Math.max(...vals) * 1.2, m, w, h), X = linX(s, 0, P.T, m, w, h, 't');
+  const idx = Array.from({ length: N }, (_, i) => i + 1);
+  el('path', { d: pathD(idx.map(j => [X(ts[j]), Y(SIM.dS[j])])), class: 'ln c1' }, s);
+  el('path', { d: pathD(idx.map(j => [X(ts[j]), Y(SIM.dX[j])])), class: 'ln c3' }, s);
+  for (const f of [th.sdS, th.sdX]) { const p = el('path', { d: pathD(idx.map(j => [X(ts[j]), Y(f(ts[j]))])), class: 'ln thin cI' }, s); p.setAttribute('stroke-dasharray', '5 4'); }
+  crosshair(s, m, w, h, idx.map(j => X(ts[j])), (ev, i) => { const j = idx[i]; showTip(ev, `t = ${fs(ts[j], 3)}`, [['c1', `GBM sd ${fs(SIM.dS[j], 3)} (theory ${fs(th.sdS(ts[j]), 3)})`], ['c3', `OU sd ${fs(SIM.dX[j], 3)} (theory ${fs(th.sdX(ts[j]), 3)})`]]); });
+}
+
+function densHist(wrap, data, lo, hi, nb, pdf, cls, xlabel, name) {
+  const edges = Array.from({ length: nb + 1 }, (_, i) => lo + (hi - lo) * i / nb), cnt = new Float64Array(nb), bw = (hi - lo) / nb;
+  for (const v of data) { const i = Math.floor((v - lo) / bw); if (i >= 0 && i < nb) cnt[i]++; }
+  const N = data.length, vals = Array.from(cnt, c => c / (N * bw));
+  drawHist(wrap, { lo, hi, edges, vals, curve: pdf, cls, h: 220, ml: 48, xlabel, yfmt: t => fs(t, 2),
+    tipT: i => `${name} in [${fs(edges[i], 4)}, ${fs(edges[i + 1], 4)})`,
+    tipL: i => [`paths: ${int(cnt[i])} (${pct(cnt[i] / N)})`, `density ${fs(vals[i], 3)}, theory ${fs(pdf((edges[i] + edges[i + 1]) / 2), 3)}`] });
+}
+
+function renderDiff() {
+  const T = P.T, N = P.N, S = SIM, mu = Math.log(P.S0) + (P.mu - P.sS ** 2 / 2) * T, sg = P.sS * Math.sqrt(T);
+  $('gbmH').innerHTML = `Geometric Brownian motion · μ = ${fx(P.mu, 2)}, σ = ${P.sS.toFixed(2)}`;
+  $('ouH').innerHTML = `Ornstein–Uhlenbeck · θ = ${P.theta.toFixed(1)}, m = ${P.m}, σ = ${P.sX}`;
+  pathChart($('chGbm'), 'S'); pathChart($('chOu'), 'X'); pairChart(); sdChart();
+  $('hGH').textContent = `S(T) across ${int(P.M)} paths, T = ${T}`; $('hOH').textContent = `X(T) across ${int(P.M)} paths, T = ${T}`;
+  densHist($('chGT'), S.ST, 0, jStat.lognormal.inv(0.995, mu, sg), 40, x => x > 0 ? jStat.lognormal.pdf(x, mu, sg) : 0, 'f-s1', 'S(T)', 'S(T)');
+  const mX = th.mX(T), sX = th.sdX(T);
+  densHist($('chOT'), S.XT, mX - 4 * sX, mX + 4 * sX, 40, x => jStat.normal.pdf(x, mX, sX), 'f-s3', 'X(T)', 'X(T)');
+  const STs = Float64Array.from(S.ST).sort(), med = (STs[(P.M - 1) >> 1] + STs[P.M >> 1]) / 2;
+  $('dTiles').innerHTML = [
+    tile('GBM mean at <span class="nc">T</span>', fs(S.mS[N], 4), `theory S<sub>0</sub>e<sup>μT</sup> = ${fs(th.mS(T), 4)}`),
+    tile('GBM median at <span class="nc">T</span>', fs(med, 4), `theory S<sub>0</sub>e<sup>(μ−σ²/2)T</sup> = ${fs(Math.exp(mu), 4)}`),
+    tile('OU half-life', fs(Math.LN2 / P.theta, 3), `ln 2/θ; at T, e<sup>−θT</sup> = ${pct(Math.exp(-P.theta * T))} of the initial gap is left`),
+    tile('OU sd at <span class="nc">T</span>', fs(S.dX[N], 4), `theory ${fs(sX, 4)}, stationary σ/√(2θ) = ${fs(P.sX / Math.sqrt(2 * P.theta), 4)}`)
+  ].join('');
+  const rows = [Math.round(N / 10), Math.round(N / 4), Math.round(N / 2), N];
+  $('dT').innerHTML = rows.map(j => { const t = S.ts[j]; return `<tr><td class="nw">t = ${fs(t, 3)}</td><td class="num" data-l="GBM mean, empirical / theory">${fs(S.mS[j], 4)} / ${fs(th.mS(t), 4)}</td><td class="num" data-l="GBM sd, empirical / theory">${fs(S.dS[j], 4)} / ${fs(th.sdS(t), 4)}</td><td class="num" data-l="OU mean, empirical / theory">${fs(S.mX[j], 4)} / ${fs(th.mX(t), 4)}</td><td class="num" data-l="OU sd, empirical / theory">${fs(S.dX[j], 4)} / ${fs(th.sdX(t), 4)}</td><td class="num" data-l="corr(S, X)">${fx(S.corr[j], 3)}</td></tr>`; }).join('');
+  const cS = jStat.corrcoeff(Array.from(S.SH, Math.log), Array.from(S.ST, Math.log)), cX = jStat.corrcoeff(Array.from(S.XH), Array.from(S.XT));
+  const th2 = S.ts[S.jh], cXt = Math.exp(-P.theta * (T - th2)) * th.sdX(th2) / th.sdX(T);
+  const below = S.ST.filter(v => v < P.S0).length / P.M, belowT = jStat.normal.cdf(-(P.mu - P.sS ** 2 / 2) * Math.sqrt(T) / P.sS, 0, 1);
+  const h = Math.round(N / 2), grS = S.dS[N] / S.dS[h], grX = S.dX[N] / S.dX[h];
+  const negX = S.minX < 0;
+  $('fD').innerHTML = li([
+    `<b>Level.</b> The GBM mean grows from 100 to ${fs(S.mS[N], 4)} at T = ${T} (theory ${fs(th.mS(T), 4)}), but the median is only ${fs(med, 4)}: the lognormal is skewed to the right and ${pct(below)} of the paths end below their start (theory Φ(−(μ − σ²/2)√T/σ) = ${pct(belowT)}). The OU mean moves from 100 to ${fs(S.mX[N], 4)}, close to the level m = ${P.m} (theory ${fs(mX, 4)}).`,
+    `<b>Spread.</b> From t = T/2 to t = T the GBM standard deviation is multiplied by ${fs(grS, 3)}, the OU one by ${fs(grX, 3)}. GBM paths keep fanning out, with a variance that grows exponentially, while the OU band stops widening after a few half-lives (ln 2/θ = ${fs(Math.LN2 / P.theta, 3)}) at the stationary sd ${fs(P.sX / Math.sqrt(2 * P.theta), 4)}.`,
+    `<b>Memory.</b> Across paths, corr(ln S(T/2), ln S(T)) = ${fx(cS, 3)} (theory √(1/2) = 0.707 for any μ, σ), while corr(X(T/2), X(T)) = ${fx(cX, 3)} (theory e<sup>−θT/2</sup>·sd(T/2)/sd(T) = ${fx(cXt, 3)}). A GBM path that is high at T/2 is likely to stay high, because log-increments add up and never decay; an OU path has largely forgotten where it was. The smallest value over all GBM paths is ${fs(S.minS, 4)} &gt; 0, as it must be; ${negX ? `the OU process went below 0 (minimum ${fs(S.minX, 4)}), since its noise does not shrink near 0.` : `the OU minimum is ${fs(S.minX, 4)}; with a lower m or a larger σ it can go below 0, since its noise does not shrink near 0.`}`,
+    `<b>Same noise, different memory.</b> Because both processes use the same Z at every step, S(t) and X(t) are positively correlated (${fx(S.corr[N], 3)} at T). In OU a shock is forgotten at rate θ, in GBM it stays in the path for ever as a factor e<sup>σΔW</sup>. All empirical means and standard deviations in the table agree with the formulas within sampling error.`
+  ]);
+}
+
+const MN = { l1: 2, l2: 3.5, n: 20, cache: {} };
+const nMin = () => Math.max(2, Math.ceil(MN.l1 + MN.l2));
+const NMAX = 100000;
+const v2n = v => Math.round(Math.exp(Math.log(nMin()) + v / 1000 * (Math.log(NMAX) - Math.log(nMin()))));
+const n2v = n => Math.round(1000 * (Math.log(n) - Math.log(nMin())) / (Math.log(NMAX) - Math.log(nMin())));
+const gl = x => jStat.gammaln(x);
+const xlogy = (x, y) => x === 0 ? 0 : x * Math.log(y);
+function multPmf(n, p1, p2, a, b) { if (a + b > n) return 0; return Math.exp(gl(n + 1) - gl(a + 1) - gl(b + 1) - gl(n - a - b + 1) + xlogy(a, p1) + xlogy(b, p2) + xlogy(n - a - b, 1 - p1 - p2)); }
+const poisPmf = (k, L) => Math.exp(xlogy(k, L) - L - gl(k + 1));
+const binPmf = (k, n, p) => k > n ? 0 : Math.exp(gl(n + 1) - gl(k + 1) - gl(n - k + 1) + xlogy(k, p) + xlogy(n - k, 1 - p));
+const KC = () => Math.ceil(MN.l1 + MN.l2 + 10 * Math.sqrt(MN.l1 + MN.l2) + 10);
+function jointTV(n) {
+  const { l1, l2 } = MN, p1 = l1 / n, p2 = l2 / n, K = KC(); let s = 0, mm = 0, pm = 0;
+  for (let a = 0; a <= K; a++) for (let b = 0; a + b <= K; b++) { const x = multPmf(n, p1, p2, a, b), y = poisPmf(a, l1) * poisPmf(b, l2); s += Math.abs(x - y); mm += x; pm += y; }
+  return 0.5 * (s + Math.max(0, 1 - mm) + Math.max(0, 1 - pm));
+}
+function totalTV(n) { const L = MN.l1 + MN.l2, K = KC(); let s = 0; for (let k = 0; k <= K; k++) s += Math.abs(binPmf(k, n, L / n) - poisPmf(k, L)); return 0.5 * s; }
+function tvCurve() {
+  const key = MN.l1 + ',' + MN.l2; if (MN.cache[key]) return MN.cache[key];
+  const ns = []; const a = Math.log(nMin()), b = Math.log(NMAX); let last = 0;
+  for (let i = 0; i <= 44; i++) { const n = Math.round(Math.exp(a + (b - a) * i / 44)); if (n > last) { ns.push(n); last = n; } }
+  return (MN.cache[key] = { ns, tv: ns.map(jointTV) });
+}
+
+function marg(wrap, lam, n, cls, name) {
+  const K = Math.ceil(lam + 5 * Math.sqrt(lam) + 3), p = lam / n, edges = Array.from({ length: K + 2 }, (_, i) => i - 0.5);
+  const vals = Array.from({ length: K + 1 }, (_, k) => binPmf(k, n, p)), exp = vals.map((_, k) => poisPmf(k, lam));
+  drawHist(wrap, { lo: -0.5, hi: K + 0.5, edges, vals, exp, cls, h: 220, ml: 40, xlabel: name, yfmt: t => (t * 100).toFixed(0) + '%',
+    tipT: i => `${name} = ${i}`, tipL: i => [`multinomial ${pct(vals[i], 2)}`, `Poisson(${lam}) ${pct(exp[i], 2)}`] });
+}
+
+function renderMult() {
+  const { l1, l2 } = MN, L = l1 + l2, n = MN.n, p1 = l1 / n, p2 = l2 / n;
+  $('l1Out').textContent = l1.toFixed(1); $('l2Out').textContent = l2.toFixed(1); $('nOut').textContent = int(n);
+  $('m1H').textContent = `Marginal of N₁ · n = ${int(n)}, p₁ = ${fs(p1, 3)}`; $('m2H').textContent = `Marginal of N₂ · n = ${int(n)}, p₂ = ${fs(p2, 3)}`;
+  marg($('chM1'), l1, n, 'f-ec', 'N₁'); marg($('chM2'), l2, n, 'f-sha', 'N₂');
+  const tv = jointTV(n), tt = totalTV(n), C = tvCurve();
+  const { s, w, h } = svgBox($('chTV'), 260), m = { l: 46, r: 12, t: 10, b: 28 };
+  const ys = C.tv.concat(C.ns.map(x => Math.min(1, L * L / x)));
+  const X = logX(s, C.ns[0], NMAX, m, w, h, 'n'), Y = logY(s, Math.min(...ys) * 0.7, 1, m, w, h);
+  const bd = el('path', { d: pathD(C.ns.map(x => [X(x), Y(Math.min(1, L * L / x))])), class: 'ln thin cI' }, s); bd.setAttribute('stroke-dasharray', '5 4');
+  el('path', { d: pathD(C.ns.map((x, i) => [X(x), Y(C.tv[i])])), class: 'ln c2' }, s);
+  C.ns.forEach((x, i) => marker(s, 'circle', X(x), Y(C.tv[i]), 'c2', 2.5));
+  const vl = el('line', { x1: X(n), x2: X(n), y1: m.t, y2: h - m.b, class: 'g-vl' }, s); vl.style.stroke = 'var(--s2)'; vl.setAttribute('stroke-dasharray', '3 3');
+  crosshair(s, m, w, h, C.ns.map(X), (ev, i) => showTip(ev, `n = ${int(C.ns[i])}`, [['c2', `d_TV = ${pp(C.tv[i])}`], `bound Λ²/n = ${pp(Math.min(1, L * L / C.ns[i]))}`, `n·d_TV = ${fs(C.ns[i] * C.tv[i], 3)}`]));
+  $('jH').textContent = `Joint probabilities · n = ${int(n)}`;
+  const R = 5;
+  $('jT').innerHTML = `<thead><tr><th class="nc">n₁ \\ n₂</th>${Array.from({ length: R }, (_, b) => `<th class="num nc">${b}</th>`).join('')}</tr></thead><tbody>` +
+    Array.from({ length: R }, (_, a) => `<tr><td class="nc"><b>${a}</b></td>${Array.from({ length: R }, (_, b) => `<td class="num">${(multPmf(n, p1, p2, a, b) * 100).toFixed(2)}<br><span style="color:var(--ink-3)">${(poisPmf(a, l1) * poisPmf(b, l2) * 100).toFixed(2)}</span></td>`).join('')}</tr>`).join('') + '</tbody>';
+  $('mTiles').innerHTML = [
+    tile('Trials <span class="nc">n</span>', int(n), `p₁ = ${fs(p1, 3)}, p₂ = ${fs(p2, 3)}, cell 0: ${fs(1 - p1 - p2, 4)}`, true),
+    tile('Joint <span class="nc">d<sub>TV</sub></span>', pp(tv), `bound Λ²/n = ${pp(Math.min(1, L * L / n))}; totals alone: ${pp(tt)}`, true),
+    tile('<span class="nc">P(N₁ = 0)</span>', fs((1 - p1) ** n, 4), `limit e<sup>−λ₁</sup> = ${fs(Math.exp(-l1), 4)}`, true),
+    tile('<span class="nc">Cov(N₁, N₂)</span>', fx(-l1 * l2 / n, 4), 'exactly −λ₁λ₂/n, → 0', true)
+  ].join('');
+  const at = x => { const i = C.ns.reduce((b, v, j) => Math.abs(Math.log(v / x)) < Math.abs(Math.log(C.ns[b] / x)) ? j : b, 0); return { n: C.ns[i], tv: C.tv[i] }; };
+  const A = at(10), B = at(1000), D = at(NMAX);
+  const p00 = multPmf(n, p1, p2, 0, 0), q00 = (1 - p1) ** n * (1 - p2) ** n;
+  $('fM').innerHTML = li([
+    `With λ₁ = ${l1} and λ₂ = ${l2} (Λ = ${L}), the joint distance between the multinomial and the product of Poissons is ${pp(A.tv)} at n = ${int(A.n)}, ${pp(B.tv)} at n = ${int(B.n)} and ${pp(D.tv)} at n = ${int(D.n)}. On the log–log plot it falls with slope −1, parallel to the bound Λ²/n: n·d<sub>TV</sub> is ${fs(B.n * B.tv, 3)} at n = ${int(B.n)} and ${fs(D.n * D.tv, 3)} at n = ${int(D.n)}.`,
+    `The joint distance computed over the grid (${pp(tv)} at n = ${int(n)}) equals the distance between the totals, Binomial(n, Λ/n) against Poisson(Λ) (${pp(tt)}), as the thinning argument says. So the convergence of the joint law is no slower than that of the binomial.`,
+    `Independence appears in the limit: at n = ${int(n)}, P(N₁ = 0, N₂ = 0) = ${fs(p00, 4)} against P(N₁ = 0)P(N₂ = 0) = ${fs(q00, 4)}, and the covariance −λ₁λ₂/n = ${fx(-l1 * l2 / n, 4)}. In the multinomial the cells compete for the same n trials, but when every cell is rare this competition no longer matters.`
+  ]);
+}
+
+const DISTS = {
+  exp: { name: 'Exponential(1)', mean: 1, v: 1, cdf: x => x <= 0 ? 0 : 1 - Math.exp(-x) },
+  unif: { name: 'Uniform(0, 1)', mean: 0.5, v: 1 / 12, cdf: x => Math.min(1, Math.max(0, x)) },
+  gam: { name: 'Gamma(3, 1)', mean: 3, v: 3, cdf: x => x <= 0 ? 0 : jStat.gamma.cdf(x, 3, 1) },
+  lnorm: { name: 'Lognormal(0, 1)', mean: Math.exp(0.5), v: (Math.E - 1) * Math.E, cdf: x => x <= 0 ? 0 : jStat.lognormal.cdf(x, 0, 1) },
+  pois: { name: 'Poisson(4)', mean: 4, v: 4, disc: true, cdf: x => x < 0 ? 0 : jStat.poisson.cdf(Math.floor(x), 4) },
+  bin: { name: 'Binomial(10, 0.3)', mean: 3, v: 2.1, disc: true, cdf: x => x < 0 ? 0 : x >= 10 ? 1 : jStat.binomial.cdf(Math.floor(x), 10, 0.3) },
+  two: { name: 'two points {0, 4}', mean: 1, v: 3, disc: true, cdf: x => x < 0 ? 0 : x < 4 ? 0.75 : 1 }
+};
+let DK = 'exp';
+const leftCdf = (D, x) => D.disc ? D.cdf(Math.ceil(x - 1e-12) - 1) : D.cdf(x);
+const tailGE = (D, a) => 1 - leftCdf(D, a);
+const twoSided = (D, k) => { const sd = Math.sqrt(D.v), lo = D.mean - k * sd, hi = D.mean + k * sd; return Math.min(1, (D.disc ? D.cdf(Math.floor(lo + 1e-12)) : D.cdf(lo)) + 1 - leftCdf(D, hi)); };
+
+function renderTails() {
+  const D = DISTS[DK], mu = D.mean, sd = Math.sqrt(D.v);
+  const aMax = DK === 'two' ? 8 : DK === 'unif' ? 1.2 : Math.max(6 * mu, mu + 6 * sd);
+  const as = Array.from({ length: 601 }, (_, i) => aMax * (i + 1) / 601);
+  let worstM = 0; for (const a of as) worstM = Math.max(worstM, tailGE(D, a) / Math.min(1, mu / a));
+  {
+    const { s, w, h } = svgBox($('chMk'), 250), m = { l: 40, r: 10, t: 10, b: 26 };
+    const Y = linY(s, 0, 1.02, m, w, h, t => t.toFixed(2), 4), X = linX(s, 0, aMax, m, w, h, 'a');
+    const b = el('path', { d: pathD(as.map(a => [X(a), Y(Math.min(1, mu / a))])), class: 'ln thin cI' }, s); b.setAttribute('stroke-dasharray', '5 4');
+    el('path', { d: pathD(as.map(a => [X(a), Y(tailGE(D, a))])), class: 'ln c1' }, s);
+    el('line', { x1: X(mu), x2: X(mu), y1: m.t, y2: h - m.b, class: 'g-ref' }, s); txt(s, X(mu) + 4, m.t + 10, 'g-tl', 'start', 'a = E X');
+    crosshair(s, m, w, h, as.map(X), (ev, i) => showTip(ev, `a = ${fs(as[i], 3)}`, [['c1', `P(X ≥ a) = ${pp(tailGE(D, as[i]))}`], `E X/a = ${fs(mu / as[i], 3)}`]));
+  }
+  const ks = Array.from({ length: 500 }, (_, i) => 0.5 + 4.5 * (i + 1) / 500);
+  let worstC = 0; for (const k of ks) worstC = Math.max(worstC, twoSided(D, k) / Math.min(1, 1 / (k * k)));
+  {
+    const { s, w, h } = svgBox($('chCh'), 250), m = { l: 40, r: 10, t: 10, b: 26 };
+    const Y = linY(s, 0, 1.02, m, w, h, t => t.toFixed(2), 4), X = linX(s, 0.5, 5, m, w, h, 'k');
+    const b = el('path', { d: pathD(ks.map(k => [X(k), Y(Math.min(1, 1 / (k * k)))])), class: 'ln thin cI' }, s); b.setAttribute('stroke-dasharray', '5 4');
+    el('path', { d: pathD(ks.map(k => [X(k), Y(twoSided(D, k))])), class: 'ln c4' }, s);
+    crosshair(s, m, w, h, ks.map(X), (ev, i) => showTip(ev, `k = ${ks[i].toFixed(2)}`, [['c4', `P(|X − μ| ≥ kσ) = ${pp(twoSided(D, ks[i]))}`], `1/k² = ${fs(1 / ks[i] ** 2, 3)}`]));
+  }
+  const ma = DK === 'unif' ? [0.6, 0.75, 0.9, 1] : DK === 'two' ? [2, 3, 4, 6] : [2, 3, 5, 10].map(c => c * mu);
+  $('mkT').innerHTML = `<thead><tr><th class="nc">a</th><th class="num nc">P(X ≥ a)</th><th class="num nc">E X/a</th><th class="num">exact / bound</th></tr></thead><tbody>` +
+    ma.map(a => { const e = tailGE(D, a), b = mu / a; return `<tr><td>${fs(a, 3)}</td><td class="num">${pp(e)}</td><td class="num">${fs(b, 3)}</td><td class="num">${pp(e / b)}</td></tr>`; }).join('') + '</tbody>';
+  const kk = [1.5, 2, 3, 4];
+  $('chT').innerHTML = `<thead><tr><th class="nc">k</th><th class="num nc">P(|X − μ| ≥ kσ)</th><th class="num nc">1/k²</th><th class="num">normal<br><span class="nc">2Φ(−k)</span></th></tr></thead><tbody>` +
+    kk.map(k => `<tr><td>${k}</td><td class="num">${pp(twoSided(D, k))}</td><td class="num">${fs(1 / k ** 2, 3)}</td><td class="num">${pp(2 * jStat.normal.cdf(-k, 0, 1))}</td></tr>`).join('') + '</tbody>';
+  $('tTiles').innerHTML = [
+    tile('Mean <span class="nc">μ</span>', fs(mu, 4), D.name, true),
+    tile('Variance <span class="nc">σ²</span>', fs(D.v, 4), `σ = ${fs(sd, 4)}`, true),
+    tile('Markov, <span class="nc">a = 3μ</span>', pp(tailGE(D, 3 * mu)), 'bound 1/3 = 0.333', true),
+    tile('Chebyshev, <span class="nc">k = 2</span>', pp(twoSided(D, 2)), 'bound 1/4 = 0.250', true)
+  ].join('');
+  const out = [`Over the whole range of the plots the exact tail never goes above the bound: the largest ratio exact/bound is ${worstM.toFixed(3)} for Markov and ${worstC.toFixed(3)} for Chebyshev.`];
+  if (DK === 'two') out.push(`This is the extremal case. X is 0 or 4 with E X = 1, so at a = 4 Markov gives P(X ≥ 4) ≤ 1/4 and the true value is exactly 0.25. The bound cannot be improved without more information than the mean. (For Chebyshev this X is not extremal: the extremal law puts mass 1/(2k²) at both μ ± kσ.)`);
+  else out.push(`For ${D.name} the bounds are far from tight in the tails: at a = 5μ Markov gives 0.2 while the exact value is ${pp(tailGE(D, 5 * mu))}, and at k = 3 Chebyshev gives 0.111 against ${pp(twoSided(D, 3))}. They use only μ and σ², so they must also hold for the worst distribution with those moments.`);
+  out.push(`Markov falls only like 1/a, Chebyshev like 1/k², because it also uses the second moment. Neither depends on the shape of the distribution: that is why they are loose for a specific law such as ${D.name}, and also why they can be used when the distribution is unknown.`);
+  $('fT').innerHTML = li(out);
+}
+
+function renderConc() {
+  const N = P.N;
+  $('fConc').innerHTML = li([
+    `<b>GBM against OU.</b> The same Gaussian increments give two very different kinds of path. GBM grows on average like e<sup>μt</sup>, stays positive, and spreads without limit (sd ${fs(SIM.dS[N], 3)} at T = ${P.T}), with a lognormal distribution whose median lies below its mean. OU is pulled back to m with half-life ln 2/θ, its distribution is normal and its sd levels off at σ/√(2θ) = ${fs(P.sX / Math.sqrt(2 * P.theta), 3)}. Using the exact one-step solutions, all simulated moments match the formulas.`,
+    `<b>Poisson limit.</b> In a multinomial with cell probabilities λ<sub>i</sub>/n the factors n!/((n − s)!n<sup>s</sup>) and (1 − Λ/n)<sup>n−s</sup> tend to 1 and e<sup>−Λ</sup>, which leaves Π e<sup>−λ<sub>i</sub></sup>λ<sub>i</sub><sup>n<sub>i</sub></sup>/n<sub>i</sub>!: independent Poisson counts. The exact distance falls like 1/n, below the bound Λ²/n.`,
+    `<b>Markov and Chebyshev.</b> Markov follows from a·1{X ≥ a} ≤ X for X ≥ 0, which covers discrete, continuous and mixed distributions; Chebyshev is Markov applied to (X − μ)². Both bounds are sharp in general, but for common distributions they are quite loose, which is the price of using only one or two moments. Chebyshev is enough, for example, to prove the weak law of large numbers: P(|X̄<sub>n</sub> − μ| ≥ ε) ≤ σ²/(nε²) → 0.`
+  ]);
+}
+
+function readDiff() { P.mu = +$('muIn').value; P.sS = +$('sSIn').value; P.theta = +$('thIn').value; P.m = +$('mIn').value; P.sX = +$('sXIn').value; $('muOut').textContent = P.mu.toFixed(2); $('sSOut').textContent = P.sS.toFixed(2); $('thOut').textContent = P.theta.toFixed(1); $('mOut').textContent = P.m; $('sXOut').textContent = P.sX; }
+function rerunDiff() { readDiff(); simulate(); renderDiff(); renderConc(); }
+for (const id of ['muIn', 'sSIn', 'thIn', 'mIn', 'sXIn']) { $(id).addEventListener('input', readDiff); $(id).addEventListener('change', rerunDiff); }
+$('TIn').addEventListener('change', e => { P.T = +e.target.value; rerunDiff(); });
+$('MIn').addEventListener('change', e => { P.M = +e.target.value; rerunDiff(); });
+$('dNew').addEventListener('click', rerunDiff);
+function setL() { MN.l1 = +$('l1In').value; MN.l2 = +$('l2In').value; MN.n = Math.max(MN.n, nMin()); $('nIn').value = n2v(MN.n); renderMult(); }
+$('l1In').addEventListener('input', setL); $('l2In').addEventListener('input', setL);
+$('nIn').addEventListener('input', e => { MN.n = v2n(+e.target.value); renderMult(); });
+$('distSel').addEventListener('change', e => { DK = e.target.value; renderTails(); });
+
+function currentDark() { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+function syncTheme() { $('themeBtn').textContent = currentDark() ? 'Whiteprint' : 'Blueprint'; }
+$('themeBtn').addEventListener('click', () => { document.documentElement.dataset.theme = currentDark() ? 'light' : 'dark'; });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+syncTheme();
+let rw = 0, lastW = 0;
+new ResizeObserver(() => { const w = document.querySelector('.sheet').clientWidth; if (Math.abs(w - lastW) < 2) return; const first = !lastW; lastW = w; if (first) return; clearTimeout(rw); rw = setTimeout(() => { renderDiff(); renderMult(); renderTails(); }, 200); }).observe(document.querySelector('.sheet'));
+
+readDiff(); simulate(); renderDiff();
+$('nIn').value = n2v(MN.n); renderMult();
+renderTails();
+renderConc();
+document.body.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>
